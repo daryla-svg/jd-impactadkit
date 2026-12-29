@@ -268,7 +268,7 @@
       <div class="chead"><div><h3>All clips</h3><div class="mute" style="font-size:13px">The exact plan: every remaining hook and main body part, with its seconds and credits. Nothing is made until you press Generate.</div></div><span class="pill" id="bsum"></span></div>
       <div class="gal vid" id="bgrid"></div>
       <div class="acts"><button class="btn" id="bgo" type="button">Generate</button><button class="btn2" id="bok" type="button" hidden>Approve the clips</button><span class="mute" id="bstat" style="font-size:13.5px"></span></div>
-      <p class="mute" style="font-size:12.5px;margin:12px 0 0">Redo remakes that whole clip. For a small glitch, ask for a fix in Revisions so only those seconds are remade.</p>
+      <p class="mute" style="font-size:12.5px;margin:12px 0 0">Press Edit on a clip to say what to change. A redo remakes that whole clip.</p>
     </div>
     <div class="card glow wk" id="ocard" hidden>
       <div class="chead"><div><h3>Output</h3><div class="mute" style="font-size:13px" id="onote"></div></div><span class="pill"><i></i>Clips ready</span></div>
@@ -360,6 +360,18 @@
     <div class="card step" data-n="11"><div><h3>Music, combine and deliver <em class="appr">You approve</em></h3><p>Background music that fits each scene goes under the voices. Then every hook is joined to the main body: 8 files per ad, 7 hook versions plus the main body alone, named in the team format. Review notes are fixed the same way, only the part that was flagged.</p></div><span class="where">Claude</span></div>
   </div>
 </section>
+
+<dialog id="edDlg" aria-labelledby="edH">
+  <div class="chead" style="margin-bottom:14px"><div><h3 id="edH" style="font-size:20px"></h3><div class="mute" style="font-size:13px" id="edSub"></div></div><button class="btn2" id="edX" type="button">Close</button></div>
+  <div class="edw">
+    <div><div class="edp" id="edP"></div><p style="margin:10px 0 0;font-size:12.5px"><a id="edFull" target="_blank" rel="noopener" style="color:var(--o2)">Open full size</a></p></div>
+    <div>
+      <div class="msgs" id="edMsgs"></div>
+      <div class="send"><input type="text" id="edIn" placeholder="Say what you don't like…" maxlength="300" autocomplete="off"><button class="btn2" id="edSend" type="button">Send</button></div>
+      <div class="acts"><button class="btn" id="edGo" type="button" disabled>Redo</button><span class="mute" id="edStat" style="font-size:13px"></span></div>
+    </div>
+  </div>
+</dialog>
 
 
 <section class="view" data-view="credits" data-owner>

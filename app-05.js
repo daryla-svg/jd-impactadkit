@@ -132,15 +132,45 @@ var NEXT=[
     if(!m||!mcp)return Promise.reject(no);
     return readDoc(m[1]).then(function(r){var tx=String(docText(r)||"").trim();if(!tx)throw no;w.script=tx.slice(0,40000);w.link=link;saveST();return w.script},function(){throw no})}
   function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)}
-  function tile(it,video,sub,redoLabel,onRedo){var t=el("div","gt"),ph=el("div","ph"+(video?" v":"")),m=el("div","meta");
-    if(okUrl(it.url)){ph.className="ph has"+(video?" v":"");var md=document.createElement(video?"video":"img");
-      var fb=function(){ph.className="ph"+(video?" v":"");ph.textContent="";var a=el("a",null,video?"Open the clip":"Open the image");a.href=it.url;a.target="_blank";a.rel="noopener";a.style.color="var(--o2)";ph.appendChild(a)};
-      if(video){md.controls=true;md.preload="metadata";md.playsInline=true}else{md.alt=it.name||it.label;md.loading="lazy"}md.onerror=fb;md.src=it.url;ph.appendChild(md)}
-    else ph.textContent=it.status==="failed"?"This one failed. Use Redo.":it.job?"Generating…":"Not made yet";
+  /* previews: the page can't load remote media, so a small copy comes through the viewer's Higgsfield sandbox */
+  var PV={},pvQ=[],pvOn=false,pvBad={};
+  function sbOut(r){var t=gtext(r),a=t.indexOf("KITB64START"),b=t.indexOf("KITB64END");return a<0||b<0?null:t.slice(a+11,b).replace(/\s+/g,"")}
+  function pvNext(){if(pvOn||!pvQ.length||!mcp)return;var j=pvQ.shift(),it=j.it,job=it.job,url=it.url;
+    if(PV[job]||!/^[0-9a-f-]{36}$/.test(job)||!okUrl(url)||/['\\\s]/.test(url)){pvNext();return}
+    pvOn=true;var F="/home/user/.kit/"+job+".b64",mk=j.video
+      ?"ffmpeg -v error -y -i src -vf scale=270:-2 -r 20 -c:v libx264 -preset veryfast -crf 33 -pix_fmt yuv420p -c:a aac -b:a 40k -ac 1 -movflags +faststart out.mp4 && base64 -w0 out.mp4"
+      :"convert src -resize 720x720 -quality 74 jpg:out.jpg && base64 -w0 out.jpg";
+    var cmd="mkdir -p /home/user/.kit && F="+F+"; if [ ! -s $F ]; then D=$(mktemp -d) && cd $D && curl -sfL --max-time 90 '"+url+"' -o src && "+mk+" > $F.tmp && mv $F.tmp $F; cd /; rm -rf $D; fi; echo KITB64START; wc -c < $F; echo KITB64END";
+    var parts=[],CH=180000;
+    mcp.callTool(HFG,"sandbox_exec",{command:cmd,timeout_seconds:120,context:"Small preview copy of a generated result so the dashboard can show it."}).then(function(r){var n=parseInt(sbOut(r),10);if(!n||n>6000000)throw 0;
+      var k=0,tot=Math.ceil(n/CH);function step(){if(k>=tot)return;return mcp.callTool(HFG,"sandbox_exec",{command:"echo KITB64START; dd if="+F+" bs="+CH+" skip="+k+" count=1 status=none; echo; echo KITB64END",timeout_seconds:60,context:"Reading a preview copy in parts."}).then(function(r2){var s=sbOut(r2);if(!s)throw 0;parts.push(s);k++;return step()})}
+      return step()}).then(function(){var bin=atob(parts.join("")),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PV[job]=URL.createObjectURL(new Blob([u],{type:j.video?"video/mp4":"image/jpeg"}))})
+    .catch(function(){pvBad[job]=1}).then(function(){pvOn=false;wdraw();pvNext()})}
+  function pvWant(it,video){if(!it.job||PV[it.job]||pvBad[it.job]||!okUrl(it.url))return;if(pvQ.some(function(q){return q.it.job===it.job}))return;pvQ.push({it:it,video:video});pvNext()}
+  /* editor pop-up with chat */
+  var ed=null,EASK='You help a video editor fix one generated item for an AI drama ad. Reply with only one JSON object: {"reply":string,"change":string}. "reply" is one or two short plain sentences to the editor: what you will change, or one question if their note is unclear. "change" is the full instruction for the regeneration, combining everything they asked for in this chat so far, under 60 words, concrete and visual; empty if you still need an answer. Never name a real person. ';
+  function edMsg(cls,text){var m=el("div","msg "+cls,text);$("edMsgs").appendChild(m);$("edMsgs").scrollTop=1e6}
+  function edSync(){if(!ed)return;var ok=!!ed.change||ed.it.status==="failed";$("edGo").disabled=!ok||wbusy||ed.wait;$("edGo").textContent=ed.label;$("edSend").disabled=!!ed.wait}
+  function openEd(it,video,label,onRedo){ed={it:it,video:video,label:label,onRedo:onRedo,change:"",log:[],wait:false};
+    $("edH").textContent=it.name||it.label;$("edSub").textContent=video?it.s+" seconds":(it.kind==="loc"?"Location plate":"Character sheet");
+    var p=$("edP");p.textContent="";var src=PV[it.job];if(src){var md=document.createElement(video?"video":"img");if(video){md.controls=true;md.playsInline=true}md.src=src;p.appendChild(md)}else p.textContent=it.status==="failed"?"This one failed.":"Preview is loading…";
+    var fl=$("edFull");fl.hidden=!okUrl(it.url);if(okUrl(it.url))fl.href=it.url;
+    $("edMsgs").textContent="";edMsg("a",it.status==="failed"?"This one failed. Press Redo to make it again, or tell me what to change first.":"What should change? Tell me in your own words and I'll redo just this "+(video?"clip":"image")+".");
+    $("edIn").value="";$("edStat").textContent="";edSync();var d=$("edDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+  function edSend(){if(!ed||ed.wait)return;var tx=$("edIn").value.trim();if(!tx)return;$("edIn").value="";edMsg("u",tx);ed.log.push("Editor: "+tx);
+    if(!sample){ed.change=(ed.change?ed.change+" ":"")+tx;edMsg("a","Got it. Press Redo to make it again with that change.");edSync();return}
+    ed.wait=true;edSync();var cur=ed;
+    sample.json(EASK+"ITEM: "+(cur.video?"video clip ":"reference image ")+JSON.stringify(cur.it.name||cur.it.label)+"\nCURRENT PROMPT: "+String(cur.it.prompt||"").slice(0,2500)+"\nCHAT SO FAR:\n"+cur.log.join("\n")).then(function(d){var rp=String(d&&d.reply||"").slice(0,500),ch=String(d&&d.change||"").slice(0,500);if(ch)cur.change=ch;cur.log.push("You: "+rp);if(ed===cur)edMsg("a",rp||(ch?"Got it. Press Redo.":"Tell me a bit more."))})
+    .catch(function(){cur.change=(cur.change?cur.change+" ":"")+tx;if(ed===cur)edMsg("a","Got it. Press Redo to make it again with that change.")}).then(function(){cur.wait=false;if(ed===cur)edSync()})}
+  $("edSend").addEventListener("click",edSend);$("edIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();edSend()}});
+  $("edX").addEventListener("click",function(){$("edDlg").close()});
+  $("edGo").addEventListener("click",function(){if(!ed||wbusy)return;var c=ed;$("edDlg").close();c.onRedo(c.change)});
+  function tile(it,video,sub,redoLabel,onRedo){var t=el("div","gt"),ph=el("div","ph"+(video?" v":"")),m=el("div","meta"),src=PV[it.job];
+    if(src){ph.className="ph has"+(video?" v":"");var md=document.createElement(video?"video":"img");if(video){md.controls=true;md.preload="metadata";md.playsInline=true}else md.alt=it.name||it.label;md.src=src;ph.appendChild(md)}
+    else if(okUrl(it.url)){if(pvBad[it.job]){var a=el("a",null,video?"Open the clip":"Open the image");a.href=it.url;a.target="_blank";a.rel="noopener";a.style.color="var(--o2)";ph.appendChild(a)}else{ph.textContent="Loading preview…";pvWant(it,video)}}
+    else ph.textContent=it.status==="failed"?"This one failed. Open Edit to redo.":it.job?"Generating…":"Not made yet";
     m.appendChild(el("b",null,it.name||it.label));m.appendChild(el("small",null,sub));
-    if(okUrl(it.url)){var a2=el("a",null,"Open full size");a2.href=it.url;a2.target="_blank";a2.rel="noopener";a2.style.cssText="color:var(--o2);font-size:12.5px";m.appendChild(a2)}
-    if(okUrl(it.url)||it.status==="failed"){var r=el("div","redo"),inp=document.createElement("input");inp.placeholder="What should change?";inp.maxLength=200;var b=el("button","btn2",redoLabel);b.type="button";
-      b.addEventListener("click",function(){if(wbusy)return;var note=inp.value.trim();if(!note&&it.status!=="failed"){inp.focus();return}onRedo(note)});r.appendChild(inp);r.appendChild(b);m.appendChild(r)}
+    if(okUrl(it.url)||it.status==="failed"){var b=el("button","btn2","Edit");b.type="button";b.style.cssText="padding:7px 12px;font-size:12.5px;justify-self:start";var op=function(){openEd(it,video,redoLabel,onRedo)};b.addEventListener("click",op);m.appendChild(b);if(!video)ph.addEventListener("click",op)}
     t.appendChild(ph);t.appendChild(m);return t}
   function cr(n){return fmt(n,n%1?2:0)}
   function wdraw(){var w=W(),box=$("swork");if(!box)return;box.hidden=!w;var st=$("stg").children,stage=!script&&!w?0:!plan&&!w?0:!w?1:2;
