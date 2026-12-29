@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drama Editor Kit dashboard</title>
+<meta name="claude:search" content="A dashboard for an AI drama ad production system, with one view per section and a breakdown for each script. It shows what a script typically costs, the four phases of the workflow, the ten-step pipeline from script to finished file, credit spend by batch, credits used per script, the playbook rules, a handoff checklist, the skill to install, a place to start a script from a Google Doc link or an uploaded Word file, a revision chat, a next-step reminder, and each person's own scripts, credits and activity, with a team view for the owner. Dark glass cards with an orange glow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+
+
+<header>
+  <div class="top">
+    <div class="brand"><div class="mark">▶</div><div class="kit"><button type="button" id="kitBtn" aria-haspopup="true" aria-expanded="false"><span id="kitName">Drama Editor Kit</span><em>▾</em></button><div class="kitmenu" id="kitMenu" hidden><button type="button" class="on" data-kit="drama"><span><b>Drama Editor Kit</b><small>AI drama ads</small></span><svg class="ki" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" data-kit="editor" disabled aria-disabled="true"><span><b>AI Richard Editor Kit</b><small>Locked for now</small></span><svg class="ki" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div><p class="kitnote">The AI Richard Editor Kit is open. Its own menu runs across its top.</p></div></div>
+    <nav aria-label="Sections"><span class="nav-h">Work</span><a href="#overview" data-nav="overview">Overview</a><a href="#start" data-nav="start">Create</a><a href="#mine" data-nav="mine">My work</a><a href="#revise" data-nav="revise">Revisions</a><span class="nav-h">Guide</span><a href="#pipeline" data-nav="pipeline">Pipeline</a><a href="#playbook" data-nav="playbook">Playbook</a><a href="#handoff" data-nav="handoff">Handoff</a><span class="nav-h" data-owner>Master</span><a href="#scripts" data-nav="scripts" data-owner>All scripts</a><a href="#credits" data-nav="credits" data-owner>Credits log</a><span class="nav-gap" aria-hidden="true"></span><a href="#install" data-nav="install">Install</a><a href="#team" data-nav="team" data-owner>Team</a><a href="#access" data-nav="access" data-owner>Access</a><a href="#profile" data-nav="profile" class="me" id="who"><img id="whoImg" alt=""><span><b id="whoName">Profile</b><em id="whoRole"></em></span></a></nav>
+  </div>
+  <div class="next" id="next">
+    <div class="nx-l"><span class="nx-n" id="nxN"></span><b id="nxT"></b><span class="nx-d" id="nxD"></span></div>
+    <div class="nx-r"><a class="btn2" id="nxGo" href="#start"></a><button class="btn2" id="nxBack" type="button">Back one</button><button class="btn" id="nxDone" type="button" style="padding:10px 18px;font-size:14px">Mark step done</button></div>
+    <div class="nx-bar"><i id="nxBar"></i></div>
+  </div>
+  <div class="gate" id="gate" hidden></div>
+</header>
+<div id="kitB" title="AI Richard Editor Kit" hidden><a href="https://claude.ai/artifact/4zHX5auHcaFb3ZjF5GtsH1">Open the AI Richard Editor Kit</a></div>
+
+
+<section class="view on" data-view="overview">
+  <div class="hero">
+    <div class="card hv-l">
+      <div class="eyebrow">Drama Editor Kit</div>
+      <h1>From script to finished ad. <span>One repeatable system.</span></h1>
+      <p>Attach a script, approve the plan, then follow ten steps. Every clip is timed by word count and checked against the script before it ships.</p>
+      <div class="acts" style="margin:0"><a class="btn" href="#start" style="text-decoration:none">Create</a><a class="btn2" href="#pipeline" style="text-decoration:none">See the 10 steps</a></div>
+      <div class="hv-flow" role="img" aria-label="Script, plan, generate, check, finish">
+        <div><i>1</i><b>Script</b><span>Link or file</span></div>
+        <div><i>2</i><b>Plan</b><span>Time and cost</span></div>
+        <div><i>3</i><b>Generate</b><span>Up to 45 s</span></div>
+        <div><i>4</i><b>Check</b><span>Word for word</span></div>
+        <div><i>5</i><b>Finish</b><span>Captions, files</span></div>
+      </div>
+    </div>
+    <div class="hv-r">
+      <div class="card hv-hf">
+        <div><div class="eyebrow">Higgsfield credits</div><div class="hv-hfn"><b class="num" id="ovBal">–</b><span id="ovDay" class="mute">Not loaded yet</span></div></div>
+        <div class="hv-hfa"><button class="btn2 icb" id="ovHf" type="button" aria-label="Load Higgsfield credits" title="Load Higgsfield credits"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><a href="#mine" class="mute" id="ovAt">Details in My work</a></div>
+      </div>
+      <div class="card glow hv-ring">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Your progress on the current script">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="11"/>
+          <circle id="hvRing" cx="60" cy="60" r="52" fill="none" stroke="url(#g1)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 327" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 6px rgba(255,140,40,.8))"/>
+          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ff5a12"/><stop offset="1" stop-color="#ffc066"/></linearGradient>
+          <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+          <text id="hvPct" x="60" y="66" text-anchor="middle" fill="#f5f1ec" font-family="Sora,sans-serif" font-weight="700" font-size="26">0%</text>
+        </svg>
+        <div><div class="eyebrow">Your current script</div><h3 id="hvStep">Step 1 of 10</h3><p id="hvNext" class="mute"></p><a class="btn2" id="hvGo" href="#start" style="text-decoration:none">Create</a></div>
+      </div>
+      <div class="card hv-split">
+        <div class="chead" style="margin-bottom:12px"><div><h3>Where a script's credits go</h3><div class="mute" style="font-size:13px">Average of the scripts made so far</div></div></div>
+        <div class="stack" role="img" aria-label="Main body 63 percent, hooks 21 percent, fixes 16 percent, reference images under 1 percent"><i style="width:63%;background:#ffa233"></i><i style="width:21%;background:#ffd9a0"></i><i style="width:15%;background:#ff5a12"></i><i style="width:1%;background:#8a8178"></i></div>
+        <div class="hv-leg"><span><u style="background:#ffa233"></u>Main body <b>63%</b></span><span><u style="background:#ffd9a0"></u>Hooks <b>21%</b></span><span><u style="background:#ff5a12"></u>Fixes <b>16%</b></span><span><u style="background:#8a8178"></u>Images <b>&lt;1%</b></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="eyebrow">Overview</div>
+  <h2>What to expect from one script</h2>
+  <p class="lead">Averages from the scripts made with this workflow so far. Use them to plan credits before you start. Your own scripts and credits are under My work.</p>
+  <div class="grid">
+    <div class="card tile glow"><div class="eyebrow">Credits per script</div><div class="v num">≈ 810</div><div class="mute">Range so far: 773 to 839</div></div>
+    <div class="card tile"><div class="eyebrow">Per finished second</div><div class="v num">3.67</div><div class="mute">Credits, against a base rate of 3</div></div>
+    <div class="card tile"><div class="eyebrow">You deliver</div><div class="v num">7 <small>+ 1</small></div><div class="mute">Hooks plus one main body file</div></div>
+    <div class="card tile"><div class="eyebrow">Clips generated</div><div class="v num">≈ 20</div><div class="mute">Each up to 45 seconds</div></div>
+  </div>
+
+  <h2 style="font-size:22px;margin:40px 0 6px">The workflow in four phases</h2>
+  <p class="lead" style="margin:0 0 18px;color:var(--mute);max-width:65ch">Higgsfield only generates. Everything else happens in Claude and costs no credits.</p>
+  <div class="grid">
+    <a class="card phase glow" href="#pipeline"><div class="n">01</div><h3>Plan</h3><p>Read the script, time every line by word count, and list the clips, seconds and credits.</p><div class="w">Steps 1, 2 and 5 · Claude and you</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">02</div><h3>Generate</h3><p>Character sheets first, one test clip, then the approved batch in parts of up to 45 seconds.</p><div class="w">Steps 3, 4 and 6 · Higgsfield</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">03</div><h3>Check and fix</h3><p>Every clip is compared word for word with the script. Only the broken seconds are redone.</p><div class="w">Steps 7 and 8 · Claude, then Higgsfield</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">04</div><h3>Finish</h3><p>Captions, disclaimer and title cards are added, parts are joined, and files land in one folder.</p><div class="w">Steps 9 and 10 · Claude</div></a>
+  </div>
+  <h2 style="font-size:22px;margin:40px 0 18px">Start here</h2>
+  <div class="grid">
+    <a class="card go" href="#start"><div><b>Create</b><span>Attach a script and get the plan and credits</span></div><i>→</i></a>
+    <a class="card go" href="#revise"><div><b>Request a revision</b><span>Say what to change and get the fix</span></div><i>→</i></a>
+    <a class="card go" href="#install"><div><b>Install the skill</b><span>Five setup steps for your own Claude</span></div><i>→</i></a>
+    <a class="card go" href="#pipeline"><div><b>Follow the pipeline</b><span>All ten steps in order</span></div><i>→</i></a>
+    <a class="card go" href="#playbook"><div><b>Learn the rules</b><span>What keeps credits from being wasted</span></div><i>→</i></a>
+    <a class="card go" href="#handoff"><div><b>Check before shipping</b><span>The final checklist</span></div><i>→</i></a>
+    <a class="card go" href="#mine"><div><b>Track your work</b><span>Your scripts, credits and activity</span></div><i>→</i></a>
+  </div>
+</section>
+
+
+
+
+<section class="view" data-view="team" data-owner>
+  <div class="eyebrow">Team · master view</div>
+  <h2>Who is working on what</h2>
+  <p class="lead">Only you see this view. Each editor's record updates as they work: their script, their step, their credits and their activity.</p>
+  <div class="grid">
+    <div class="card tile glow"><div class="eyebrow">Staff</div><div class="v num" id="tStaff">0</div><div class="mute" id="tStaffS">No one has opened it yet</div></div>
+    <div class="card tile"><div class="eyebrow">Waiting for access</div><div class="v num" id="tWait">0</div><div class="mute"><a href="#access" style="color:var(--o2)">Approve in Access</a></div></div>
+    <div class="card tile"><div class="eyebrow">Credits planned</div><div class="v num" id="tEst">0</div><div class="mute">Estimates across all staff scripts</div></div>
+    <div class="card tile"><div class="eyebrow">Credits used</div><div class="v num" id="tUsed">0</div><div class="mute">As logged by each editor</div></div>
+    <div class="card span12 tbl">
+      <div class="chead"><h3>Staff</h3><span class="pill" id="tLive"><i></i>Live</span></div>
+      <table><thead><tr><th class="l">Person</th><th class="l">Access</th><th class="l">Current script</th><th class="l">Step</th><th>Scripts</th><th>Planned</th><th>Used</th><th>Last active</th></tr></thead><tbody id="tRows"></tbody></table>
+      <p class="empty" id="tEmpty">No one has opened it yet. People appear here the first time they open the dashboard. Access is managed under Access.</p>
+    </div>
+    <div class="card span12">
+      <div class="chead"><div><h3>Activity</h3><div class="mute" style="font-size:13px">The latest actions from every editor</div></div></div>
+      <div class="feed" id="tFeed"></div><p class="empty" id="tFeedE">Nothing yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" data-view="access" data-owner>
+  <div class="eyebrow">Access</div>
+  <h2>Who can use the dashboard</h2>
+  <p class="lead">Only you see this view. Approve, pause or invite people here. What each person is doing is under Team.</p>
+  <div class="grid">
+    <div class="card tile glow"><div class="eyebrow">Approved</div><div class="v num" id="aOk">0</div><div class="mute">Can start scripts</div></div>
+    <div class="card tile"><div class="eyebrow">Waiting</div><div class="v num" id="aWait">0</div><div class="mute">Opened it, not approved yet</div></div>
+    <div class="card tile"><div class="eyebrow">Paused</div><div class="v num" id="aOff">0</div><div class="mute">Access turned off</div></div>
+    <div class="card tile"><div class="eyebrow">Invited</div><div class="v num" id="aInv">0</div><div class="mute">On your list, not opened yet</div></div>
+    <div class="card span7 tbl">
+      <div class="chead"><h3>People</h3></div>
+      <table style="min-width:480px"><thead><tr><th class="l">Person</th><th class="l">Access</th><th class="l">Status</th><th></th></tr></thead><tbody id="aRows"></tbody></table>
+      <p class="empty" id="aEmpty">No one yet.</p>
+    </div>
+    <div class="card span5 glow" style="padding-bottom:44px">
+      <div class="chead"><h3>Give access to a person</h3></div>
+      <label for="tSearch">Find a colleague by name</label>
+      <input type="search" id="tSearch" placeholder="Start typing a name" autocomplete="off" style="width:100%;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;color:var(--text);font:15px var(--body);padding:12px 14px">
+      <div class="hits" id="tHits"></div>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Approving someone here unlocks the working parts of their dashboard. Each person needs their own sign-in, which comes once the site has its server.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" data-view="profile">
+  <div class="eyebrow">Profile</div>
+  <h2>Your profile</h2>
+  <p class="lead">Who you are on this dashboard and where your work stands. Press Edit profile to change your photo, name and designation.</p>
+  <div class="grid">
+    <div class="card span5 glow" style="padding-bottom:44px">
+      <div style="display:flex;gap:16px;align-items:center"><img id="pfImg" alt="" style="width:72px;height:72px;border-radius:50%;border:2px solid var(--o1);box-shadow:0 0 22px rgba(255,122,26,.5)"><div><h3 id="pfName" style="font-size:24px">You</h3><div class="mute" id="pfRole">Not signed in here</div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><span class="mute">Access</span><span class="stp wait" id="pfAccess">Not checked yet</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:16px"><span class="mute">Saving</span><span id="pfSave" style="font-size:13px;text-align:right">Checking…</span></div>
+      <div class="acts" style="margin-top:18px"><button class="btn" id="pfEdit" type="button" style="padding:11px 22px;font-size:14px">Edit profile</button></div>
+      <p class="mute" style="font-size:13px;margin:16px 0 0">A photo you add here is cropped square and shown only on this dashboard. Other editors can't see your record. The dashboard owner can see your profile, scripts, step, credits and activity.</p>
+    </div>
+    <div class="card span7">
+      <div class="chead"><h3>Your numbers</h3><a class="btn2" href="#mine" style="text-decoration:none">Open My work</a></div>
+      <div class="kv4"><div><span>Scripts started</span><b id="pfN">0</b></div><div><span>Credits planned</span><b id="pfEst">0</b></div><div><span>Credits used</span><b id="pfUsed">0</b></div><div><span>Current step</span><b id="pfStep">1 of 10</b><small id="pfStepS"></small></div></div>
+      <h3 style="font-size:15px;margin:20px 0 6px">Recent activity</h3>
+      <div class="feed" id="pfFeed"></div><p class="empty" id="pfFeedE">Nothing yet.</p>
+    </div>
+  </div>
+<dialog id="pfDlg" aria-labelledby="pfDlgH">
+  <h3 id="pfDlgH" style="font-size:20px;margin-bottom:16px">Edit profile</h3>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px"><img id="pfDlgImg" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--o1)"><div>
+      <div class="acts" style="margin:0"><label class="btn2" for="pfPic" style="margin:0;cursor:pointer;color:var(--text);padding:8px 16px;font-size:13px">Change photo</label><button class="btn2" id="pfPicX" type="button" hidden style="padding:8px 16px;font-size:13px">Remove photo</button><input type="file" id="pfPic" accept="image/png,image/jpeg,image/webp" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+  </div></div>
+      <form id="pfForm" style="display:grid;gap:12px">
+        <div><label for="pfInName">Display name</label><input class="pfin" type="text" id="pfInName" maxlength="40" autocomplete="off"></div>
+        <div><label for="pfInTitle">Designation</label><input class="pfin" type="text" id="pfInTitle" maxlength="40" autocomplete="off" placeholder="AI Video Editor"></div>
+        <div class="acts" style="margin:0"><button class="btn" type="submit" style="padding:11px 22px;font-size:14px">Save</button><button class="btn2" type="button" id="pfCancel">Close</button><span class="mute" id="pfSaved" style="font-size:13px"></span></div>
+      </form>
+</dialog>
+</section>
+
+<section class="view" data-view="mine">
+  <div class="eyebrow">My work</div>
+  <h2 id="mineH">Your scripts, credits and activity</h2>
+  <p class="lead">This is your own record. Other editors can't see it. The dashboard owner can see your scripts, your step, your credits and your activity.</p>
+  <div class="grid">
+    <div class="card tile glow"><div class="eyebrow">Scripts started</div><div class="v num" id="mN">0</div><div class="mute" id="mCur">None yet</div></div>
+    <div class="card tile"><div class="eyebrow">Credits planned</div><div class="v num" id="mEst">0</div><div class="mute">From your plans</div></div>
+    <div class="card tile"><div class="eyebrow">Credits used</div><div class="v num" id="mUsed">0</div><div class="mute">What you logged</div></div>
+    <div class="card tile"><div class="eyebrow">Against plan</div><div class="v num" id="mPct">–</div><div class="mute" id="mPctS">Log credits to compare</div></div>
+    <div class="card span12">
+      <div class="chead"><div><h3>Higgsfield credits</h3><div class="mute" style="font-size:13px">A saved reading from 29 Dec. Live credits need a server connection.</div></div><button class="btn2" id="hfGo" type="button">Load my credits</button></div>
+      <div class="kv4"><div><span>Balance</span><b id="hfBal">–</b><small id="hfPlan"></small></div><div><span>Used today</span><b id="hfDay">–</b></div><div><span>Used in the last 7 days</span><b id="hfWeek">–</b></div><div><span>Generations, last 7 days</span><b id="hfCnt">–</b></div></div>
+      <div class="feed" id="hfFeed" style="margin-top:14px;max-height:260px"></div>
+      <p class="mute" id="hfMsg" style="font-size:13px;margin:12px 0 0">Shows the workspace selected in your Higgsfield connector. In a shared workspace this includes everyone's spend, not only yours.</p>
+    </div>
+    <div class="card span7">
+      <div class="chead"><div><h3>Credits tracker</h3><div class="mute" style="font-size:13px">Type the credits each script has used so far, from your Higgsfield transaction list</div></div><a class="btn2" href="#start" style="text-decoration:none">Create</a></div>
+      <div id="mList"></div><p class="empty" id="mEmpty">No scripts yet. Start one and its plan lands here.</p>
+    </div>
+    <div class="card span5">
+      <div class="chead"><h3>Your activity</h3></div>
+      <div class="feed" id="mFeed"></div><p class="empty" id="mFeedE">Nothing yet.</p>
+    </div>
+  </div>
+  <p class="mute" id="mSync" style="font-size:13px;margin:14px 0 0"></p>
+</section>
+
+<section class="view" data-view="start">
+  <div class="eyebrow">Create</div>
+  <h2>Let's start the work</h2>
+  <p class="lead">Attach the script and get the plan before anything is spent: every hook and part with its seconds and credits. The script goes to Claude only when you press Start the work, on your own account.</p>
+  <div class="grid">
+    <div class="card span7">
+      <div class="src">
+        <div>
+          <label for="glink">Paste the Google Doc link</label>
+          <div class="send"><input type="url" id="glink" placeholder="https://docs.google.com/document/d/…" autocomplete="off"><button class="btn2" id="gget" type="button">Attach</button></div>
+          <p class="mute" style="font-size:12.5px;margin:8px 0 0">Needs the Google Docs connector in your Claude. The page asks your permission the first time.</p>
+        </div>
+        <div class="or">or</div>
+        <div>
+          <label class="drop" id="drop" for="sfile" style="margin:0"><b>Upload the doc file</b><span>Drop a Word file (.docx) here, or choose one</span></label>
+          <input type="file" id="sfile" accept=".docx,.txt,.md" style="position:absolute;opacity:0;width:1px;height:1px">
+        </div>
+      </div>
+      <div class="loaded" id="sloaded" hidden><div><span class="pill"><i></i>Script attached</span> <b id="sname"></b></div><p id="sprev"></p></div>
+      <div class="acts"><button class="btn" id="sgo" type="button" disabled>Start the work</button><button class="btn2" id="sstop" type="button" hidden>Stop</button><button class="btn2" id="sclear" type="button">Remove script</button><span class="mute" id="sstat" style="font-size:13px"></span></div>
+    </div>
+    <div class="card span5 glow" style="padding-bottom:44px">
+      <div class="chead"><div><h3>Quick estimate</h3><div class="mute" style="font-size:13px">Counts every word in the doc, so it runs high until Claude separates the spoken lines</div></div></div>
+      <div class="out"><div><span class="mute">Words</span><b id="qW">0</b></div><div class="main"><span class="mute">Seconds</span><b id="qS">0</b></div><div><span class="mute">Credits</span><b id="qC">0</b></div></div>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">At 3.4 words a second and 3 credits a second. The plan uses each speaker's own pace.</p>
+    </div>
+  </div>
+  <div id="sres" hidden>
+    <h2 style="font-size:22px;margin:36px 0 16px" id="rtitle">Plan</h2>
+    <div class="grid">
+      <div class="card tile glow"><div class="eyebrow">Estimated credits</div><div class="v num" id="rC"></div><div class="mute" id="rCs"></div></div>
+      <div class="card tile"><div class="eyebrow">Seconds to generate</div><div class="v num" id="rS"></div><div class="mute" id="rSs"></div></div>
+      <div class="card tile"><div class="eyebrow">Clips</div><div class="v num" id="rK"></div><div class="mute" id="rKs"></div></div>
+      <div class="card tile"><div class="eyebrow">Reference images</div><div class="v num" id="rR"></div><div class="mute">0.75 credits each</div></div>
+      <div class="card span7 tbl"><div class="chead"><h3>Clip plan</h3><span class="pill">Parts packed to 45 seconds or less</span></div>
+        <table><thead><tr><th>Clip</th><th>Voice</th><th>Spoken words</th><th>Seconds</th><th>Credits</th></tr></thead><tbody id="rplan"></tbody></table></div>
+      <div class="card span5">
+        <div class="chead"><h3>Before you generate</h3><span class="pill wait"><i></i><span id="rFn">0</span> flags</span></div>
+        <div id="rflags"></div>
+        <h3 style="font-size:15px;margin:18px 0 10px">Reference sheets to make</h3><div class="tags" id="rchars"></div>
+        <div class="acts"><button class="btn2" id="rcopy" type="button">Copy brief for Claude</button><a class="btn2" href="#revise" style="text-decoration:none">Revise this script</a><span class="mute" id="rcopied" style="font-size:13px"></span></div>
+      </div>
+    </div>
+    <p class="mute" style="font-size:13px;margin:14px 0 0">Claude read the script and counted the spoken words. The seconds and credits are worked out on this page from those counts. Treat the plan as an estimate and confirm it before spending.</p>
+  </div>
+</section>
+
+<section class="view" data-view="revise">
+  <div class="eyebrow">Revisions</div>
+  <h2>Review it. Approve, or say what to change</h2>
+  <p class="lead">Use this whenever Claude asks you to approve something: the character photos, the test clip, a hook or the main body. If it looks right, approve. If not, say what you don't like and you get the exact message to send in your Claude chat, with what it will cost.</p>
+  <div class="grid">
+    <div class="card span5 rv-p">
+      <div class="chead"><div><h3>Choose what to review</h3><div class="mute" style="font-size:13px">Pick the script, then the photos, test clip, hook or main body</div></div></div>
+      <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px">
+        <div><label for="rvScript">Script</label><select class="pfin" id="rvScript"></select></div>
+        <div><label for="rvClip">Item</label><select class="pfin" id="rvClip"></select></div>
+      </div>
+      <input type="file" id="rvFiles" accept="video/mp4,video/webm,image/png,image/jpeg,image/webp,.mp4,.webm,.mov,.png,.jpg,.jpeg,.webp" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+      <div class="rv-stage" id="rvStage"><video id="rvVideo" controls playsinline preload="metadata" hidden></video><img id="rvImg" alt="" hidden><label class="drop" id="rvDrop" for="rvFiles" style="margin:0"><b id="rvAsk">Add the files for this script</b><span>Drop the photos and MP4 files from the script's folder, or choose them. Images go to Character sheets; files named “Hook V3” or “Main body” are matched for you. They stay on your computer.</span></label></div>
+      <div class="rv-list" id="rvThumbs"></div>
+      <div class="acts"><button class="btn2 rv-ok" id="rvOk" type="button" disabled>Looks good, approve</button><button class="btn" id="rvMark" type="button" disabled style="padding:11px 20px;font-size:14px">Revise this moment</button><label class="btn2" for="rvFiles" style="margin:0;cursor:pointer;color:var(--text)">Add files</label></div>
+      <p class="mute" id="rvNow" style="font-size:13px;margin:12px 0 0">Pause where the problem is, then press Revise this moment.</p>
+    </div>
+    <div class="card span7 glow" style="padding-bottom:40px">
+    <div class="msgs" id="msgs" aria-live="polite"><div class="msg n">Say which file, where in it, and what is wrong. For example: 0065 main body, 1:12, the cart glitches.</div></div>
+    <div class="sug" id="sug">
+      <button type="button">The captions are too big on every hook</button>
+      <button type="button">There is a glitch at 0:42 in the main body, the laptop goes see-through</button>
+      <button type="button">Too much dead air between lines in part 3</button>
+      <button type="button">Hook V3 says the wrong first words</button>
+      <button type="button">Add one more hook to this script</button>
+    </div>
+    <div class="send"><div><label for="chatbox">Your revision</label><textarea id="chatbox" placeholder="Describe the revision, then press Send"></textarea></div><div class="acts" style="margin:0"><button class="btn2" id="cstop" type="button" hidden>Stop</button><button class="btn" id="csend" type="button" disabled>Send</button></div></div>
+    <p class="mute" id="cnote" style="font-size:13px;margin:10px 0 0">Checking whether this view can reach Claude…</p>
+  </div>
+  </div>
+</section>
+
+<section class="view" data-view="scripts" data-owner>
+  <div class="eyebrow">Scripts</div>
+  <h2>Every script, side by side</h2>
+  <p class="lead">Credits are counted from the clips each script generated, at 3 credits a second, and add up to the transaction list total. Pick a script to see where its credits went.</p>
+  <div class="card tbl" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Script</th><th>Credits</th><th>Clips generated</th><th>Finished video</th><th>Credits per finished second</th><th>Spent on fixes</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Script" id="stabs"></div>
+  <div class="grid" id="sdetail"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card span12 glow" style="padding-bottom:44px">
+      <div class="chead"><h3>Still open on current scripts</h3><span class="pill wait"><i></i>5 items</span></div>
+      <ul class="open">
+        <li><b>Music.</b> None of the three has a track yet.</li>
+        <li><b>Results disclaimer.</b> Wording still needed for 0063 and 0065.</li>
+        <li><b>Richard's AI likeness.</b> Needs sign-off and consent on file before the ads run.</li>
+        <li><b>0065 coin cutaway.</b> The dollar-sign coins near 2:53 are unchanged.</li>
+        <li><b>Hook V7 notes.</b> Leo's mouth moves in 0063, and Dad's beard stays on in 0065.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="view" data-view="pipeline">
+  <div class="eyebrow">Pipeline</div>
+  <h2>Ten steps, in this order</h2>
+  <p class="lead">It's all automated. Claude runs every step for you. Your only job is to approve at five points, and nothing is spent until you say yes.</p>
+  <div class="card glow auto-c">
+    <div><div class="eyebrow">What you do</div><h3>Approve. That's it.</h3><p class="mute">Claude reads, times, generates, checks, captions and delivers. It stops and waits for you at each of these.</p></div>
+    <ol><li><b>Character sheets</b><span>Do the people and place look right?</span></li><li><b>Test clip</b><span>Do the look and voices work?</span></li><li><b>The plan</b><span>Clips, seconds and credits.</span></li><li><b>Any fix</b><span>Each redo, before it's made.</span></li><li><b>Final files</b><span>Before they ship.</span></li></ol>
+  </div>
+  <div class="tl">
+    <div class="card step" data-n="01"><div><h3>Read the script <em class="auto">Automatic</em></h3><p>Pull the Google Doc: six hooks and the main body, plus the reference video for the look and title style.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="02"><div><h3>Time every line <em class="auto">Automatic</em></h3><p>Count the words as read aloud and divide by the speaker's pace. No padding. Add seconds only where the scene needs a beat.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="03"><div><h3>Build character sheets <em class="appr">You approve</em></h3><p>One reference sheet per character and one location plate at 2K, so faces and outfits stay the same in every clip.</p></div><span class="where hf">Nano Banana 3</span></div>
+    <div class="card step" data-n="04"><div><h3>Run one test clip <em class="appr">You approve</em></h3><p>Generate a single short clip first. It proves the look and gives the voices that later clips copy.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="05"><div><h3>Approve the exact plan <em class="appr">You approve</em></h3><p>Clips, seconds and credits are listed before anything is spent. Nothing generates without a yes.</p></div><span class="where">You</span></div>
+    <div class="card step" data-n="06"><div><h3>Generate in long parts <em class="auto">Automatic</em></h3><p>Clips run up to 45 seconds, so the main body needs fewer joins. The test clip goes in as a video reference to lock look and voices.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="07"><div><h3>Check every clip <em class="auto">Automatic</em></h3><p>Each clip is transcribed and compared word for word with the script, then reviewed frame by frame on a contact sheet.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="08"><div><h3>Fix only the broken part <em class="appr">You approve</em></h3><p>If a clip has a glitch, Claude remakes only those few seconds, not the whole clip. You approve each fix before it is made.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="09"><div><h3>Captions and title cards <em class="auto">Automatic</em></h3><p>Captions are timed from the audio, then the disclaimer, headline and end card are burned in.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="10"><div><h3>Join and deliver <em class="appr">You approve</em></h3><p>Parts are joined into one main body file. Each ad gets one folder with its hooks, main body, raw clips and references.</p></div><span class="where">Claude</span></div>
+  </div>
+</section>
+
+
+<section class="view" data-view="credits" data-owner>
+  <div class="eyebrow">Credits</div>
+  <h2>Where the credits went</h2>
+  <p class="lead">The spend log for the scripts made so far: seven approved spends from the Meta Team workspace, read from the Higgsfield transaction list.</p>
+  <div class="grid">
+    <div class="card span12 linechart">
+      <div class="chead"><div><h3>Credits used, batch by batch</h3><div class="mute" style="font-size:13px">Running total after each approved spend</div></div><span class="pill">7 approvals</span></div>
+      <svg viewBox="0 0 660 215" role="img" aria-label="Running credit total rising from 671 to 2,427 over seven approved spends">
+        <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,122,26,.45)"/><stop offset="1" stop-color="rgba(255,122,26,0)"/></linearGradient></defs>
+        <g stroke="rgba(255,255,255,.06)"><line x1="40" x2="650" y1="170" y2="170"/><line x1="40" x2="650" y1="106" y2="106"/><line x1="40" x2="650" y1="42" y2="42"/></g>
+        <g fill="#9a938c" font-size="11" font-family="Manrope,sans-serif"><text x="4" y="174">0</text><text x="4" y="110">1,000</text><text x="4" y="46">2,000</text></g>
+        <path d="M50 127 L148 120.7 L246 39.1 L344 23.3 L442 21 L540 19.3 L638 14.7 L638 170 L50 170Z" fill="url(#ar)"/>
+        <path d="M50 127 L148 120.7 L246 39.1 L344 23.3 L442 21 L540 19.3 L638 14.7" fill="none" stroke="#ff8a2a" stroke-width="8" opacity=".35" filter="url(#bl)"/>
+        <path d="M50 127 L148 120.7 L246 39.1 L344 23.3 L442 21 L540 19.3 L638 14.7" fill="none" stroke="#ffb347" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#ffb347"><circle cx="50" cy="127" r="4"/><circle cx="148" cy="120.7" r="4"/><circle cx="246" cy="39.1" r="4"/><circle cx="344" cy="23.3" r="4"/><circle cx="442" cy="21" r="4"/><circle cx="540" cy="19.3" r="4"/></g>
+        <circle cx="638" cy="14.7" r="8" fill="#fff3df" stroke="#ff8a2a" stroke-width="3"/>
+        <g fill="#9a938c" font-size="11" font-family="Manrope,sans-serif" text-anchor="middle"><text x="50" y="192">0067 build</text><text x="148" y="192">Redos, sheets</text><text x="246" y="192">33-clip batch</text><text x="344" y="192">Tree fix</text><text x="442" y="192">Glitches</text><text x="540" y="192">Richard</text><text x="626" y="192">Hook V7</text></g>
+        <text x="600" y="38" fill="#f5f1ec" font-size="13" font-weight="700" font-family="Sora,sans-serif" text-anchor="middle">2,427</text>
+      </svg>
+    </div>
+
+
+    <div class="card span8">
+      <div class="chead"><div><h3>Spend per approval</h3><div class="mute" style="font-size:13px">Credits</div></div><span class="pill" style="background:var(--o1);border-color:transparent;color:#1a0d02">Largest: 33-clip batch</span></div>
+      <div class="bars" role="img" aria-label="Bar chart of credits per approved spend">
+        <div class="bcol"><b>671</b><i style="height:52.6%"></i></div>
+        <div class="bcol"><b>100</b><i style="height:7.8%"></i></div>
+        <div class="bcol hi"><b>1,275</b><i style="height:100%"></i></div>
+        <div class="bcol"><b>246</b><i style="height:19.3%"></i></div>
+        <div class="bcol"><b>36</b><i style="height:2.8%"></i></div>
+        <div class="bcol"><b>27</b><i style="height:2.1%"></i></div>
+        <div class="bcol"><b>72</b><i style="height:5.6%"></i></div>
+      </div>
+      <div class="blab"><span>0067 first build</span><span>Hook redos, family sheets, tests</span><span class="hi">33 clips for 0063 and 0065</span><span>0063 tree fix</span><span>3 glitch inserts</span><span>2 Richard inserts</span><span>Hook V7 × 3</span></div>
+    </div>
+    <div class="card span4 glow" style="padding-bottom:44px">
+      <h3 style="font-size:17px;margin-bottom:6px">Rates used</h3>
+      <div class="rate"><span>Happy Wan Prime, 720p</span><b class="num">3 <small class="mute" style="font-size:12px">/ second</small></b></div>
+      <div class="rate"><span>Nano Banana 3, 2K</span><b class="num">0.75 <small class="mute" style="font-size:12px">/ image</small></b></div>
+      <div class="rate"><span>Glitch fix, average</span><b class="num">12.6 <small class="mute" style="font-size:12px">/ insert</small></b></div>
+      <p class="mute" style="font-size:13px;margin:12px 0 0">Five targeted inserts cost 63 credits in total. A 45-second part redone in full costs 135.</p>
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="view" data-view="playbook">
+  <div class="eyebrow">Playbook</div>
+  <h2>The rules that keep it clean</h2>
+  <p class="lead">Nine standing rules. Several came from a mistake that cost credits once.</p>
+  <div class="grid">
+    <div class="card rule"><div class="ic">01</div><div><h3>No spend without a yes</h3><p>The plan lists clips, seconds and credits. A redo is a new spend and needs its own yes.</p></div></div>
+    <div class="card rule"><div class="ic">02</div><div><h3>Count, never guess</h3><p>Length comes from the word count at the measured pace. Guessing always ran long.</p></div></div>
+    <div class="card rule"><div class="ic">03</div><div><h3>Generate up to 45 seconds</h3><p>Longer parts mean fewer joins and a steadier look across the main body.</p></div></div>
+    <div class="card rule"><div class="ic">04</div><div><h3>Fix the part, not the clip</h3><p>A glitch gets a short insert over the bad seconds. The rest of the clip stays.</p></div></div>
+    <div class="card rule"><div class="ic">05</div><div><h3>First word rule</h3><p>Name the first word of the clip in the prompt, so the model doesn't repeat the reference clip's opening line.</p></div></div>
+    <div class="card rule"><div class="ic">06</div><div><h3>State what's gone</h3><p>If a prop is destroyed in the story, say so in every later prompt. The burned tree came back until we did.</p></div></div>
+    <div class="card rule"><div class="ic">07</div><div><h3>One-line captions</h3><p>Three to five words, lowercase, plain white, 52 px Circular Bold. Orange is for the call to action only.</p></div></div>
+    <div class="card rule"><div class="ic">08</div><div><h3>Disclaimer the whole way</h3><p>“Dramatization. This ad contains AI-Generated performers.” stays on screen for the full ad.</p></div></div>
+    <div class="card rule"><div class="ic">09</div><div><h3>Post work stays in Claude</h3><p>Captions, title cards, cuts and joins cost no credits and finish in minutes.</p></div></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card span12">
+      <div class="chead"><div><h3>Measured speaking pace</h3><div class="mute" style="font-size:13px">Words per second, timed from finished clips</div></div></div>
+      <div class="pace">
+        <div class="row"><span>Narrator</span><div class="track"><b style="width:56%"></b></div><span class="num">2.8</span></div>
+        <div class="row"><span>Friend 1</span><div class="track"><b style="width:67%"></b></div><span class="num">3.2–3.5</span></div>
+        <div class="row"><span>Leo (child)</span><div class="track"><b style="width:68%"></b></div><span class="num">3.4</span></div>
+        <div class="row"><span>Mom and Dad</span><div class="track"><b style="width:78%"></b></div><span class="num">3.9</span></div>
+        <div class="row"><span>Friend 2</span><div class="track"><b style="width:90%"></b></div><span class="num">4.1–4.9</span></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:16px 0 0">These replace guessing. Every clip length is the line's word count divided by the speaker's pace.</p>
+    </div>
+  </div>
+  <h2 style="font-size:22px;margin:40px 0 6px">When something goes wrong</h2>
+  <p class="lead" style="margin:0 0 18px;color:var(--mute);max-width:65ch">Problems that came up while making the first scripts, and what fixed each one.</p>
+  <div class="grid">
+    <div class="card span7"><div class="ts">
+      <div><b>The clip opens with the reference clip's words</b><span>Add the first word rule. If it still happens, use a different finished clip as the reference.</span></div>
+      <div><b>A destroyed prop comes back</b><span>Say it is gone in the continuity block of every later prompt, and reference a clip of the empty room.</span></div>
+      <div><b>A prop is drawn as the wrong object</b><span>Describe the object itself. Comparisons such as “the size of an armchair” get drawn literally.</span></div>
+      <div><b>Background people look identical</b><span>Give each person their own face, age and outfit in the prompt.</span></div>
+      <div><b>An object glitches or turns see-through</b><span>Generate a short insert for those seconds and cut it over the bad part.</span></div>
+      <div><b>Long pauses between lines</b><span>Cut them in the edit. No regeneration needed.</span></div>
+      <div><b>Captions drift out of sync</b><span>Re-time them from the audio. Never nudge them by hand.</span></div>
+      <div><b>The estimate looks too long</b><span>Count the spoken words and divide by the speaker's pace, shown above.</span></div>
+    </div></div>
+    <div class="card span5">
+      <div class="chead"><h3>Prompt skeleton</h3><button class="btn2" id="tcopy" type="button">Copy</button></div>
+      <pre class="tpl" id="tpl">[One line: medium, 9:16, and the mood of the scene.]
+STYLE for every frame: [the look, in one sentence]. One continuous style.
+
+SCENE: [place, time of day, light].
+
+CONTINUITY (true in every frame): [who stands where, what each wears, props that never change, and anything that is GONE].
+
+REFERENCES: Image 1 is [NAME]'s character sheet: match face, hair and proportions. The reference video is a finished clip from this ad: match its look and voices only. Never copy its dialogue or actions.
+
+VOICES: [NAME]: [age, tone, pace, accent]. [Say who stays silent.]
+
+SHOTS (0-[N]s). The line starts in the first half second.
+0-[a]s: [what we see].
+[NAME] ([how it is said]): "[exact line]"
+Last frame: [what we end on].
+
+FIRST WORD RULE: the very first word heard in this clip is "[word]", spoken by [NAME]. Nothing is said before it.
+
+SOUND: only the voice and [ambience].
+RULES: only the exact lines above, spoken once. No music. No on-screen text, subtitles, logos or watermarks. Hands look natural. No morphing, no glitches.</pre>
+    </div>
+  </div>
+</section>
+
+
+<section class="view" data-view="handoff">
+  <div class="eyebrow">Handoff</div>
+  <h2>Before an ad ships</h2>
+  <p class="lead">Tick these off for each script before it goes out. Your ticks are saved in this browser only, so each person keeps their own list.</p>
+  <div class="grid">
+    <div class="card span7">
+      <div class="chead"><h3>Final check</h3><span class="pill"><span id="done">0</span> of 8 done</span></div>
+      <div class="todo" id="todo">
+        <label><input type="checkbox" id="c1"><span>Every clip matches the script word for word</span></label>
+        <label><input type="checkbox" id="c2"><span>Contact sheet reviewed: no glitches, props and outfits consistent</span></label>
+        <label><input type="checkbox" id="c3"><span>Captions are one line, three to five words, in sync</span></label>
+        <label><input type="checkbox" id="c4"><span>AI disclaimer is on screen from first frame to last</span></label>
+        <label><input type="checkbox" id="c5"><span>Headline and end card match the reference video's style</span></label>
+        <label><input type="checkbox" id="c6"><span>Main body is one file and each hook leads into it</span></label>
+        <label><input type="checkbox" id="c7"><span>Music added and levelled under the voices</span></label>
+        <label><input type="checkbox" id="c8"><span>Compliance has signed off the claims and the founder's AI likeness</span></label>
+      </div>
+    </div>
+    <div class="card span5 glow" style="padding-bottom:44px">
+      <div class="chead"><h3>What goes in each script's folder</h3></div>
+      <ul class="open">
+        <li><b>Hook V1 to V7.</b> Finished, captioned, ready to post.</li>
+        <li><b>Main body.</b> One joined file, never loose parts.</li>
+        <li><b>clips.</b> The raw generated clips, before captions.</li>
+        <li><b>references.</b> Character sheets and the location plate.</li>
+        <li><b>_old versions.</b> Anything replaced. Nothing is deleted.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="view" data-view="install">
+  <div class="eyebrow">Install</div>
+  <h2>Set this up in your own Claude</h2>
+  <p class="lead">The skill holds the whole method, so Claude follows the same steps for you that it follows here. Setup takes about five minutes.</p>
+  <div class="grid">
+    <div class="card span7">
+      <div class="chead"><h3>Setup steps</h3></div>
+      <ol class="inst" style="margin:0;padding:0">
+        <li><div><b>Download the skill</b><span>Use the button on the right. It saves as a .zip file.</span></div></li>
+        <li><div><b>Add it to your Claude skills</b><span>Upload the file where your Claude lists its skills. If it asks for a .skill file, rename the ending from .zip to .skill. Your organization's settings decide whether you can add skills.</span></div></li>
+        <li><div><b>Connect Higgsfield</b><span>Add the full Higgsfield connector, not the read-only one: <code class="u">https://mcp.higgsfield.ai/mcp</code>. Then select the Meta Team workspace.</span></div></li>
+        <li><div><b>Connect one folder on your computer</b><span>Open the chat in the Claude desktop app and add a folder such as Downloads, so finished files can be saved there.</span></div></li>
+        <li><div><b>Send the script</b><span>Paste the Google Doc link and say which model to use. Claude replies with the clip plan and credits before it spends anything.</span></div></li>
+      </ol>
+    </div>
+    <div class="card span5 glow" style="padding-bottom:46px">
+      <div class="code">Skill</div>
+      <h3 style="font-size:22px;margin:4px 0 8px">ai-drama-happy-wan</h3>
+      <p class="mute" style="font-size:14px;margin:0 0 16px">Turns an approved drama script into reference images, Happy Wan Prime clips and finished 9:16 videos with captions, text cards and disclaimers.</p>
+      <button class="btn" id="dl" type="button" disabled>Download the skill</button>
+      <p id="dlmsg" class="mute" style="font-size:13px;min-height:20px;margin:12px 0 0">Checking whether this view can save files…</p>
+      <ul class="files" id="flist"></ul>
+    </div>
+  </div>
+</section>
+
+<footer><span>Drama Editor Kit · made by Daryl Albotra</span><span>Figures as of 29 Dec 2026</span></footer>
+</div>
+
+<script src="app-01.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="app-02.js"></script>
+<script src="app-03.js"></script>
+<script src="app-04.js"></script>
+<script src="app-05.js"></script>
+<script src="app-06.js"></script>
+<script src="app-07.js"></script>
+<script src="app-08.js"></script>
+<script type="module" src="app-09.js"></script>
+<script type="module" src="app-10.js"></script>
+</body>
+</html>
