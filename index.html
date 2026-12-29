@@ -207,7 +207,9 @@
   <div class="eyebrow">Create</div>
   <h2>Let's start the work</h2>
   <p class="mute" style="margin:0 0 10px;font-size:14px">First time here? <a href="#install" style="color:var(--o2)">Install the skill</a> before anything else.</p>
-  <p class="lead">Attach the script and get the plan before anything is spent: every hook and part with its seconds and credits. The script goes to Claude only when you press Start the work, on your own account.</p>
+  <p class="lead">From the script to clips you can watch, all on this page: plan, reference images, a test clip, then every clip. Each button shows its credits before anything is spent.</p>
+  <div class="stg" id="stg"><span><i>1</i>Script</span><span><i>2</i>Plan</span><span><i>3</i>Images</span><span><i>4</i>Test clip</span><span><i>5</i>All clips</span><span><i>6</i>Output</span></div>
+
   <div class="grid">
     <div class="card span7">
       <div class="src">
@@ -244,24 +246,44 @@
         <div class="chead"><h3>Before you generate</h3><span class="pill wait"><i></i><span id="rFn">0</span> flags</span></div>
         <div id="rflags"></div>
         <h3 style="font-size:15px;margin:18px 0 10px">Reference sheets to make</h3><div class="tags" id="rchars"></div>
-        <div class="acts"><button class="btn2" id="rcopy" type="button">Copy brief for Claude</button><a class="btn2" href="#revise" style="text-decoration:none">Revise this script</a><span class="mute" id="rcopied" style="font-size:13px"></span></div>
+        <div class="acts"><button class="btn2" id="rcopy" type="button">Copy brief for Claude</button><span class="mute" id="rcopied" style="font-size:13px"></span></div>
       </div>
     </div>
 
-    <div class="card glow" id="gcard" hidden style="margin-top:16px;padding-bottom:26px">
-      <div class="chead"><div><h3>Step 4 · Reference images</h3><div class="mute" style="font-size:13px" id="gnote"></div></div><span class="pill">Nano Banana 3 · 2K</span></div>
+
+    <p class="mute" style="font-size:13px;margin:14px 0 0">Claude read the script and counted the spoken words. The seconds and credits are worked out on this page from those counts. Treat the plan as an estimate and confirm it before spending.</p>
+  </div>
+  <div id="swork" hidden>
+    <div class="card glow wk" id="gcard">
+      <div class="chead"><div><h3>Reference images</h3><div class="mute" style="font-size:13px" id="gnote"></div></div><span class="pill">Nano Banana 3 · 2K</span></div>
       <div class="gal" id="ggrid"></div>
       <div class="acts"><button class="btn" id="ggo" type="button">Generate</button><button class="btn2" id="gok" type="button" hidden>Approve the images</button><span class="mute" id="gstat" style="font-size:13.5px"></span></div>
     </div>
-    <p class="mute" style="font-size:13px;margin:14px 0 0">Claude read the script and counted the spoken words. The seconds and credits are worked out on this page from those counts. Treat the plan as an estimate and confirm it before spending.</p>
+    <div class="card wk" id="vcard" hidden>
+      <div class="chead"><div><h3>Test clip</h3><div class="mute" style="font-size:13px">One short clip first. It proves the look and gives the voices that every later clip copies.</div></div><span class="pill">Happy Wan Prime · 720p</span></div>
+      <div class="gal vid" id="vgrid"></div>
+      <div class="acts"><button class="btn" id="vgo" type="button">Generate</button><button class="btn2" id="vok" type="button" hidden>Approve the test clip</button><span class="mute" id="vstat" style="font-size:13.5px"></span></div>
+    </div>
+    <div class="card wk" id="bcard" hidden>
+      <div class="chead"><div><h3>All clips</h3><div class="mute" style="font-size:13px">The exact plan: every remaining hook and main body part, with its seconds and credits. Nothing is made until you press Generate.</div></div><span class="pill" id="bsum"></span></div>
+      <div class="gal vid" id="bgrid"></div>
+      <div class="acts"><button class="btn" id="bgo" type="button">Generate</button><button class="btn2" id="bok" type="button" hidden>Approve the clips</button><span class="mute" id="bstat" style="font-size:13.5px"></span></div>
+      <p class="mute" style="font-size:12.5px;margin:12px 0 0">Redo remakes that whole clip. For a small glitch, ask for a fix in Revisions so only those seconds are remade.</p>
+    </div>
+    <div class="card glow wk" id="ocard" hidden>
+      <div class="chead"><div><h3>Output</h3><div class="mute" style="font-size:13px" id="onote"></div></div><span class="pill"><i></i>Clips ready</span></div>
+      <p style="font-size:14px;margin:6px 0 0">Every clip is above, ready to watch. The finishing pass (cut dead air, captions, headline, button, background music, and joining the 8 final files) is done by Claude in your chat, because this page cannot edit video. Copy the brief and paste it there.</p>
+      <div class="acts"><button class="btn" id="ocopy" type="button">Copy the finishing brief</button><a class="btn2" href="#revise" style="text-decoration:none">Request a revision</a><span class="mute" id="ocopied" style="font-size:13px"></span></div>
+    </div>
   </div>
 </section>
 
 <section class="view" data-view="revise">
   <div class="eyebrow">Revisions</div>
   <h2>Review it. Approve, or say what to change</h2>
-  <p class="lead">Use this whenever Claude asks you to approve something: the character photos, the test clip, a hook or the main body. If it looks right, approve. If not, say what you don't like and you get the exact message to send in your Claude chat, with what it will cost.</p>
-  <div class="grid">
+  <p class="lead">Revisions start once there is output to review: a hook, the main body or a finished file. Say what you don't like and you get the exact message to send in your Claude chat, with what it will cost.</p>
+  <div class="card glow" id="rvLock" style="padding-bottom:30px"><h3>Nothing to revise yet</h3><p class="mute" style="font-size:14px;margin:6px 0 14px">Revisions open when your clips are generated in Create. Images and the test clip are approved or redone there, step by step.</p><div class="acts"><a class="btn" href="#start" style="text-decoration:none">Go to Create</a><button class="btn2" type="button" id="rvHave">I already have finished files</button></div></div>
+  <div class="grid" id="rvGrid">
     <div class="card span5 rv-p">
       <div class="chead"><div><h3>Choose what to review</h3><div class="mute" style="font-size:13px">Pick the script, then the photos, test clip, hook or main body</div></div></div>
       <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px">

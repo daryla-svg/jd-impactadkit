@@ -250,6 +250,17 @@ dialog#pfDlg::backdrop{background:rgba(4,3,5,.72);backdrop-filter:blur(3px)}#pfI
 .gt .redo button{padding:7px 11px;font-size:12.5px}
 
 
+.stg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.stg span{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.5px;font-weight:600;color:var(--mute)}
+.stg span i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;border:1px solid var(--mute)}
+.stg span.on{color:var(--text);border-color:rgba(255,140,40,.55);box-shadow:0 0 18px rgba(255,122,26,.25)}
+.stg span.on i{border-color:var(--o1);color:var(--o2)}
+.stg span.done{color:var(--text)}.stg span.done i{background:linear-gradient(140deg,var(--o2),var(--o1));border-color:transparent;color:#1a0d02}
+.gal.vid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.gt .ph.v{aspect-ratio:9/16}.gt .ph video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.wk{margin-top:16px;padding-bottom:26px}
+
+
 .tl{position:relative;display:grid;gap:14px;padding-left:76px}
 .tl::before{content:"";position:absolute;left:31px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--o1),var(--o2));box-shadow:0 0 14px rgba(255,122,26,.9)}
 .step{position:relative;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:18px 22px;border-radius:18px}

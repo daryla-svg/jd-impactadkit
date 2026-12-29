@@ -4,12 +4,12 @@ var NEXT=[
  ["Install the skill","Download the skill and add it to your Claude. You only do this once.","install","Open Install"],
  ["Send Claude the script","Paste the Google Doc link in your Claude chat, or start it here first.","start","Create"],
  ["Review the timing","Claude counts every line as read aloud. Compare the seconds with the plan under Create.","start","Open the plan"],
- ["Approve the reference sheets","Look at each character sheet and the location plate before any video is made.","revise","Review them here"],
- ["Approve one test clip","One short clip proves the look and sets the voices. Watch it with sound on.","revise","Review it here"],
- ["Approve the exact plan","Read the list of clips, seconds and credits. Say yes only to that list.","playbook","Read the rules"],
- ["Let the batch generate","Parts run up to 45 seconds each. Nothing to do until the clips are back.","pipeline","See step 6"],
- ["Review the check report","Claude compares every clip with the script. Look through the contact sheet yourself.","pipeline","See step 7"],
- ["Approve fixes for broken parts only","Each fix is a short insert and its own approved spend. Never redo a whole clip.","playbook","See the fixes"],
+ ["Approve the reference images","Generate them in Create, look at each sheet and plate, then approve or redo.","start","Open Create"],
+ ["Approve one test clip","Generate it in Create. It proves the look and sets the voices. Watch it with sound on.","start","Open Create"],
+ ["Approve the exact plan","In Create, read the list of clips, seconds and credits, then press Generate.","start","Open Create"],
+ ["Let the batch generate","Parts run up to 45 seconds each. The clips appear in Create as they finish.","start","Open Create"],
+ ["Watch every clip","Play each clip in Create with sound on and compare it with the script.","start","Open Create"],
+ ["Approve the clips, fix only broken parts","Approve in Create. For a glitch, ask in Revisions so only those seconds are remade.","revise","Open Revisions"],
  ["Review the edit","Check the cuts, captions, disclaimer, headline and button. Say what to change in Revisions.","revise","Open Revisions"],
  ["Approve music and the 8 final files","Listen to the music level, tick off the handoff list, then upload the Final folder.","handoff","Open checklist"]
 ];
@@ -42,7 +42,7 @@ var NEXT=[
   function say(code){return ERR[code]||"Something went wrong reaching Claude. Try again."}
   function words(t){return (t.trim().match(/\S+/g)||[]).length}
   function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*3);$("sgo").disabled=plan?false:(!sample||!w||!!ctl);$("sgo").textContent=plan?"Next step":"Start the work"}
-  function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;if($("gcard"))$("gcard").hidden=true;
+  function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;
     if(script){logAct("Attached a script: "+String(name).slice(0,60));saveST();$("sname").textContent=name;$("sprev").textContent=script.slice(0,260)+(script.length>260?"…":"");$("sloaded").hidden=false;$("sstat").textContent=sample?"Ready. Press Start the work.":"Attached. Building the plan isn't connected on this site yet."}
     else{$("sloaded").hidden=true;$("sstat").textContent="That document came back empty. Try the other way of attaching it."}
     quick()}
@@ -57,7 +57,7 @@ var NEXT=[
   var drop=$("drop");["dragover","dragenter"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
   ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
   drop.addEventListener("drop",function(e){load(e.dataTransfer.files[0])});
-  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;$("sres").hidden=true;if($("gcard"))$("gcard").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
+  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;$("sres").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
   /* Google Doc link: read through the viewer's own Google Docs connector. The tool's argument names are read from the connector, not assumed. */
   var GD="Google Docs",GERR={server_not_connected:"Google Doc links aren't connected on this site yet. Upload the Word file instead.",needs_reauth:"Google Docs needs reconnecting in your Claude. Reconnect it, or upload the Word file instead.",selection_required:"Choose which Google Docs connector to use in Claude, then try again.",consent_required:"Permission wasn't given, so the doc wasn't read. Press Attach to try again.",not_granted:"Permission wasn't given, so the doc wasn't read.",blocked_by_policy:"Your organization doesn't allow this page to read Google Docs. Upload the Word file instead.",response_too_large:"That doc is too long to read this way. Upload the Word file instead.",tool_error:"Google Docs couldn't open that doc. Check that you have access to it, or upload the Word file."};
   function runs(o,out){if(!o||typeof o!=="object")return out;if(Array.isArray(o)){o.forEach(function(x){runs(x,out)});return out}if(o.textRun&&typeof o.textRun.content==="string")out.push(o.textRun.content);for(var k in o)if(k!=="textRun")runs(o[k],out);return out}
@@ -86,13 +86,13 @@ var NEXT=[
   function row(tb,cells){var tr=el("tr");cells.forEach(function(c){tr.appendChild(el("td",null,String(c)))});tb.appendChild(tr)}
   function render(d){
     var hooks=Array.isArray(d.hooks)?d.hooks:[],scenes=Array.isArray(d.scenes)?d.scenes:[],tb=$("rplan");tb.textContent="";var total=0,clips=0;
-    hooks.forEach(function(h,i){var s=sec(h.words,h.voice);total+=s;clips++;row(tb,["Hook "+String(h.label||"V"+(i+1)).slice(0,12),VNAME[h.voice]||"Mixed",Number(h.words)||0,s,s*3])});
+    var CL=[];hooks.forEach(function(h,i){var s=sec(h.words,h.voice);total+=s;clips++;CL.push({label:"Hook "+String(h.label||"V"+(i+1)).slice(0,12),kind:"hook",s:s,covers:"hook "+String(h.label||"V"+(i+1)).slice(0,12)+" only"});row(tb,["Hook "+String(h.label||"V"+(i+1)).slice(0,12),VNAME[h.voice]||"Mixed",Number(h.words)||0,s,s*3])});
     var parts=[],cur=null;
     scenes.forEach(function(sc){var s=sec(sc.words,sc.voice),w=Number(sc.words)||0;
       if(s>45){if(cur){parts.push(cur);cur=null}var n=Math.ceil(s/45);for(var k=0;k<n;k++)parts.push({s:Math.ceil(s/n),w:Math.round(w/n),v:sc.voice,a:sc.n,b:sc.n,split:true});return}
       if(cur&&cur.s+s<=45){cur.s+=s;cur.w+=w;cur.b=sc.n;if(cur.v!==sc.voice)cur.v="mixed"}else{if(cur)parts.push(cur);cur={s:s,w:w,v:sc.voice,a:sc.n,b:sc.n}}});
     if(cur)parts.push(cur);
-    parts.forEach(function(p,i){total+=p.s;clips++;var sc=p.a===p.b?"scene "+p.a+(p.split?", split":""):"scenes "+p.a+" to "+p.b;row(tb,["Part "+(i+1<10?"0":"")+(i+1)+" · "+String(sc).slice(0,30),VNAME[p.v]||"Mixed",p.w,p.s,p.s*3])});
+    parts.forEach(function(p,i){total+=p.s;clips++;var sc=p.a===p.b?"scene "+p.a+(p.split?", split":""):"scenes "+p.a+" to "+p.b;CL.push({label:"Part "+(i+1<10?"0":"")+(i+1),kind:"part",s:p.s,covers:"main body "+sc+(p.split?" (this scene is split across consecutive parts; take the next share of its lines in order)":"")});row(tb,["Part "+(i+1<10?"0":"")+(i+1)+" · "+String(sc).slice(0,30),VNAME[p.v]||"Mixed",p.w,p.s,p.s*3])});
     var chars=(Array.isArray(d.characters)?d.characters:[]).map(String),locs=(Array.isArray(d.locations)?d.locations:[]).map(String),refs=chars.length+locs.length;
     var cr=total*3+refs*.75;
     $("rtitle").textContent="Plan for "+(String(d.title||"this script").slice(0,80));
@@ -104,65 +104,114 @@ var NEXT=[
     var fl=$("rflags"),flags=Array.isArray(d.flags)?d.flags:[];fl.textContent="";$("rFn").textContent=flags.length;
     flags.forEach(function(f){var r=el("div","flag");r.appendChild(el("em",f.level==="fix"?"fix":null,f.level==="fix"?"Fix":"Check"));r.appendChild(el("span",null,String(f.text||"").slice(0,240)));fl.appendChild(r)});
     if(!flags.length)fl.appendChild(el("p","mute","Nothing flagged."));
-    plan={title:String(d.title||""),seconds:total,credits:Math.round(cr),hooks:hooks.length,parts:parts.length,characters:chars,locations:locs,flags:flags.map(function(f){return String(f.text||"")})};
-    $("sres").hidden=false;addScript(plan);
+    plan={clips:CL,title:String(d.title||""),seconds:total,credits:Math.round(cr),hooks:hooks.length,parts:parts.length,characters:chars,locations:locs,flags:flags.map(function(f){return String(f.text||"")})};
+    $("sres").hidden=false;addScript(plan);wdraw();
   }
   function busy(on){$("sgo").disabled=on||!sample;$("sstop").hidden=!on;$("csend").disabled=on||!sample;$("cstop").hidden=true}
   $("sgo").addEventListener("click",function(){
-    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}showGen();return}
+    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}showWork();return}
     var t=script;if(!t||!sample||ctl)return;ctl=new AbortController();busy(true);$("sstat").textContent="Claude is reading the script. This can take a minute…";
-    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step to make the reference images."})
+    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step."})
       .catch(function(e){$("sstat").textContent=e&&e.code==="cancelled"?"Stopped.":say(e&&e.code)}).then(function(){ctl=null;busy(false);quick()});
   });
   $("sstop").addEventListener("click",function(){if(ctl)ctl.abort()});
-  /* reference images, generated from this page through the viewer's Higgsfield connector */
-  var HFG="Higgsfield MCP",gen=null,gbusy=false,UU=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+  /* create flow: images, test clip and all clips are generated from this page through the viewer's Higgsfield connector */
+  var HFG="Higgsfield MCP",wbusy=false,UU=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
   var GASK='You write image prompts for reference sheets used to keep an AI drama ad consistent. Reply with only one JSON object: {"style":string,"sheets":[{"name":string,"prompt":string}]}. "style" is one sentence naming the visual look the script or its reference implies (for example a warm 2D storybook cartoon, or realistic handheld phone footage). Write one sheet per name in NAMES, in the same order, with the same name. For a character: a character reference sheet on a plain light background showing the same person three times, front view, three-quarter view and full body, with age, build, face, hair and the exact outfit they wear in the story; no text or labels. For a location: an empty establishing plate of that place with the time of day and light from the script, no people, no text. Each prompt is 50 to 90 words, starts with the style, and never names a real person. NAMES: ';
+  var VASK='You write prompts for an AI video model (9:16 vertical, native audio with spoken dialogue) for clips of an AI drama ad. Reply with only one JSON object: {"prompts":[{"label":string,"prompt":string}]}, one per clip in CLIPS, same order, same label. Take the lines for each clip from the SCRIPT: a hook clip covers that hook only; a main body part covers the scenes it names. Each prompt follows this skeleton and stays under 330 words: one line with the medium, 9:16 and the mood; STYLE for every frame; SCENE (place, time, light); CONTINUITY true in every frame (who stands where, what each wears, props, and anything that is gone); REFERENCES exactly as given in REFS; VOICES (each speaker: age, tone, pace; say who stays silent); SHOTS with time ranges that add up to the clip seconds, each with what we see and the line as NAME (how it is said): "exact words from the script", the first line starting in the first half second; FIRST WORD RULE naming the first word heard and who says it; SOUND: only the voices and light ambience; RULES: only the exact lines, spoken once, no music, no on-screen text, subtitles, logos or watermarks, natural hands, no morphing. Use the exact script wording for every spoken line and never add lines. Never name a real person; describe them instead. ';
+  function W(){return ST.work&&typeof ST.work==="object"&&Array.isArray(ST.work.sheets)&&Array.isArray(ST.work.clips)?ST.work:null}
   function gtext(r){var p=r&&r.payload;if(typeof p==="string")return p;var t=(r&&r.content||[]).filter(function(b){return b&&b.type==="text"}).map(function(b){return b.text}).join("\n");return t||(p?JSON.stringify(p):"")}
   var GERR={server_not_connected:"Higgsfield isn't connected in your Claude. Add the full Higgsfield connector (see Install), then try again.",needs_reauth:"Higgsfield needs reconnecting in your Claude.",consent_required:"Permission wasn't given, so nothing was generated.",not_granted:"Permission wasn't given, so nothing was generated.",blocked_by_policy:"Your organization doesn't allow this page to use Higgsfield."};
   function gsay(e){return GERR[e&&e.code]||("Higgsfield didn't accept that"+(e&&e.message?": "+String(e.message).slice(0,160):".")+" Nothing else was started.")}
-  function gdraw(){var g=$("ggrid");g.textContent="";if(!gen)return;
-    gen.items.forEach(function(it,i){var t=el("div","gt"),ph=el("div","ph"),m=el("div","meta");
-      if(it.url){ph.className="ph has";var im=document.createElement("img");im.alt=it.name;im.loading="lazy";im.onerror=function(){ph.className="ph";ph.textContent="";var a=el("a",null,"Open the image");a.href=it.url;a.target="_blank";a.rel="noopener";a.style.color="var(--o2)";ph.appendChild(a)};im.src=it.url;ph.appendChild(im)}
-      else ph.textContent=it.status==="failed"?"This one failed. Use Redo.":it.job?"Generating…":"Not generated yet";
-      m.appendChild(el("b",null,it.name));m.appendChild(el("small",null,it.kind==="loc"?"Location plate":"Character sheet"));
-      if(it.url){var a2=el("a",null,"Open full size");a2.href=it.url;a2.target="_blank";a2.rel="noopener";a2.style.cssText="color:var(--o2);font-size:12.5px";m.appendChild(a2)}
-      if(it.url||it.status==="failed"){var r=el("div","redo"),inp=document.createElement("input");inp.placeholder="What should change?";inp.maxLength=200;var b=el("button","btn2","Redo · 0.75");b.type="button";
-        b.addEventListener("click",function(){if(gbusy)return;var note=inp.value.trim();if(!note&&it.status!=="failed"){inp.focus();return}grun([i],note)});r.appendChild(inp);r.appendChild(b);m.appendChild(r)}
-      t.appendChild(ph);t.appendChild(m);g.appendChild(t)});
-    var left=gen.items.filter(function(x){return !x.job}).length,done=gen.items.every(function(x){return x.url});
-    $("ggo").hidden=!left;$("ggo").textContent="Generate "+left+" image"+(left===1?"":"s")+" · "+fmt(left*0.75,2)+" credits";$("ggo").disabled=gbusy||!mcp;$("gok").hidden=!done||gen.ok;
+  function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)}
+  function tile(it,video,sub,redoLabel,onRedo){var t=el("div","gt"),ph=el("div","ph"+(video?" v":"")),m=el("div","meta");
+    if(okUrl(it.url)){ph.className="ph has"+(video?" v":"");var md=document.createElement(video?"video":"img");
+      var fb=function(){ph.className="ph"+(video?" v":"");ph.textContent="";var a=el("a",null,video?"Open the clip":"Open the image");a.href=it.url;a.target="_blank";a.rel="noopener";a.style.color="var(--o2)";ph.appendChild(a)};
+      if(video){md.controls=true;md.preload="metadata";md.playsInline=true}else{md.alt=it.name||it.label;md.loading="lazy"}md.onerror=fb;md.src=it.url;ph.appendChild(md)}
+    else ph.textContent=it.status==="failed"?"This one failed. Use Redo.":it.job?"Generating…":"Not made yet";
+    m.appendChild(el("b",null,it.name||it.label));m.appendChild(el("small",null,sub));
+    if(okUrl(it.url)){var a2=el("a",null,"Open full size");a2.href=it.url;a2.target="_blank";a2.rel="noopener";a2.style.cssText="color:var(--o2);font-size:12.5px";m.appendChild(a2)}
+    if(okUrl(it.url)||it.status==="failed"){var r=el("div","redo"),inp=document.createElement("input");inp.placeholder="What should change?";inp.maxLength=200;var b=el("button","btn2",redoLabel);b.type="button";
+      b.addEventListener("click",function(){if(wbusy)return;var note=inp.value.trim();if(!note&&it.status!=="failed"){inp.focus();return}onRedo(note)});r.appendChild(inp);r.appendChild(b);m.appendChild(r)}
+    t.appendChild(ph);t.appendChild(m);return t}
+  function cr(n){return fmt(n,n%1?2:0)}
+  function wdraw(){var w=W(),box=$("swork");if(!box)return;box.hidden=!w;var st=$("stg").children,stage=!script&&!w?0:!plan&&!w?0:!w?1:2;
+    if(w){
+      var g=$("ggrid");g.textContent="";w.sheets.forEach(function(it,i){g.appendChild(tile(it,false,it.kind==="loc"?"Location plate":"Character sheet","Redo · 0.75",function(note){runSheets([i],note)}))});
+      var left=w.sheets.filter(function(x){return !x.job}).length,sdone=w.sheets.length>0&&w.sheets.every(function(x){return okUrl(x.url)});
+      $("gnote").textContent=w.sheets.length?"One sheet per character and one plate per location, so faces, outfits and places stay the same in every clip.":"The plan found no characters or locations, so there are no sheets to make.";
+      $("ggo").hidden=!left;$("ggo").textContent="Generate "+left+" image"+(left===1?"":"s")+" · "+cr(left*0.75)+" credits";$("ggo").disabled=wbusy||!mcp;
+      if(!w.sheets.length)w.sheetsOk=true;$("gok").hidden=!sdone||!!w.sheetsOk;
+      var tc=w.clips[w.test|0];$("vcard").hidden=!w.sheetsOk||!tc;
+      if(tc&&w.sheetsOk){stage=3;var vg=$("vgrid");vg.textContent="";vg.appendChild(tile(tc,true,tc.s+" seconds","Redo · "+cr(tc.s*3),function(note){runClips([w.test|0],note,"v")}));
+        $("vgo").hidden=!!tc.job;$("vgo").textContent="Generate the test clip · "+tc.s+" s · "+cr(tc.s*3)+" credits";$("vgo").disabled=wbusy||!mcp;$("vok").hidden=!okUrl(tc.url)||!!w.testOk}
+      var rest=[];w.clips.forEach(function(c,i){if(i!==(w.test|0))rest.push(i)});$("bcard").hidden=!w.testOk;
+      if(w.testOk){stage=4;var bg=$("bgrid");bg.textContent="";rest.forEach(function(i){var c=w.clips[i];bg.appendChild(tile(c,true,c.s+" seconds · "+cr(c.s*3)+" credits","Redo · "+cr(c.s*3),function(note){runClips([i],note,"b")}))});
+        var todo=rest.filter(function(i){return !w.clips[i].job}),sec2=todo.reduce(function(a,i){return a+w.clips[i].s},0),all=rest.reduce(function(a,i){return a+w.clips[i].s},0);
+        $("bsum").textContent=rest.length+" clips · "+all+" s · "+cr(all*3)+" credits";
+        $("bgo").hidden=!todo.length;$("bgo").textContent="Generate "+todo.length+" clip"+(todo.length===1?"":"s")+" · "+sec2+" s · "+cr(sec2*3)+" credits";$("bgo").disabled=wbusy||!mcp;
+        var bdone=rest.every(function(i){return okUrl(w.clips[i].url)});$("bok").hidden=!bdone||!!w.clipsOk}
+      $("ocard").hidden=!w.clipsOk;if(w.clipsOk){stage=5;$("onote").textContent=(w.title||"This script")+": "+w.clips.length+" clips and "+w.sheets.length+" reference images."}
+      if(!mcp)["gstat","vstat","bstat"].forEach(function(k){if(!$(k).textContent)$(k).textContent="Open this dashboard in Claude with Higgsfield connected to generate here."});
+    }
+    for(var k=0;k<st.length;k++)st[k].className=k<stage?"done":k===stage?"on":"";
+    var lk=$("rvLock");if(lk){var has=!!(w&&w.clips.some(function(c){return okUrl(c.url)}))||!!window.kitHasFiles;lk.hidden=has;var gr=$("rvGrid");if(gr)gr.hidden=!has&&!window.kitShowRv}
   }
-  function showGen(){
-    if(!gen||gen.title!==plan.title){var items=[];plan.characters.forEach(function(c){items.push({name:String(c).slice(0,60),kind:"char"})});plan.locations.forEach(function(c){items.push({name:String(c).slice(0,60),kind:"loc"})});gen={title:plan.title,items:items.slice(0,12),ok:false}}
-    $("gcard").hidden=false;$("gnote").textContent=gen.items.length?"One sheet per character and one plate per location, so faces, outfits and places stay the same in every clip. Pressing Generate spends credits from your Higgsfield workspace.":"The plan found no characters or locations to make sheets for.";
-    $("gstat").textContent=mcp?"":"Open this dashboard in Claude with Higgsfield connected to generate here.";gdraw();try{$("gcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
+  function showWork(){
+    var w=W();if(plan&&(!w||w.title!==plan.title)){var sheets=[];plan.characters.forEach(function(c){sheets.push({name:String(c).slice(0,60),kind:"char"})});plan.locations.forEach(function(c){sheets.push({name:String(c).slice(0,60),kind:"loc"})});
+      var clips=(plan.clips||[]).slice(0,40).map(function(c){return {label:c.label,kind:c.kind,s:c.s,covers:c.covers}}),ti=0;clips.forEach(function(c,i){if(c.kind==="hook"&&(clips[ti].kind!=="hook"||c.s<clips[ti].s))ti=i});
+      ST.work={title:plan.title,sheets:sheets.slice(0,12),clips:clips,test:ti,style:"",sheetsOk:false,testOk:false,clipsOk:false};saveST()}
+    wdraw();try{$("swork").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
   }
-  function gpoll(n){var live=gen.items.map(function(x,i){return {index:i,job_id:x.job,x:x}}).filter(function(j){return j.job_id&&!j.x.url&&j.x.status!=="failed"});
-    if(!live.length||n>60)return Promise.resolve();
-    return mcp.callTool(HFG,"jobs_wait",{jobs:live.map(function(j){return {index:j.index,job_id:j.job_id}}),timeout_seconds:15}).then(function(r){var t=gtext(r);
-      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id)return;var it=gen.items.filter(function(x){return x.job===id[0]})[0];if(!it)return;
+  function poll(items,stat,n,max){var live=items.filter(function(x){return x.job&&!okUrl(x.url)&&x.status!=="failed"});
+    if(!live.length||n>max)return Promise.resolve();
+    return mcp.callTool(HFG,"jobs_wait",{jobs:live.slice(0,12).map(function(x,i){return {index:i,job_id:x.job}}),timeout_seconds:15}).then(function(r){var t=gtext(r);
+      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id)return;var it=live.filter(function(x){return x.job===id[0]})[0];if(!it)return;
         var u=line.match(/https:\/\/[^\s"',]+/);if(/\bcompleted\b/.test(line)&&u)it.url=u[0];else if(/\b(failed|nsfw|ip_detected|canceled|cancelled)\b/.test(line))it.status="failed"});
-      gdraw();var n2=gen.items.filter(function(x){return x.url}).length;$("gstat").textContent=n2+" of "+gen.items.filter(function(x){return x.job}).length+" ready…";
-      return new Promise(function(ok){setTimeout(ok,/all_terminal:\s*true/.test(t)?0:4000)}).then(function(){return gpoll(n+1)})})}
-  function grun(idx,note){
-    if(gbusy||!gen)return;if(!mcp){$("gstat").textContent=GERR.server_not_connected;return}
-    gbusy=true;gdraw();$("gstat").textContent="Writing the prompts…";
-    var need=idx.filter(function(i){return !gen.items[i].prompt});
-    var prompts=need.length&&sample?sample.json(GASK+JSON.stringify(need.map(function(i){return gen.items[i].name+(gen.items[i].kind==="loc"?" (location)":" (character)")}))+"\n\nSCRIPT:\n"+script.slice(0,40000)).then(function(d){var sh=d&&Array.isArray(d.sheets)?d.sheets:[];need.forEach(function(i,k){var p=sh[k]&&String(sh[k].prompt||"").trim();if(p)gen.items[i].prompt=p.slice(0,1500)})}).catch(function(){}):Promise.resolve();
-    prompts.then(function(){
-      idx.forEach(function(i){var it=gen.items[i];if(!it.prompt)it.prompt=it.kind==="loc"?"Empty establishing plate of this location for a short drama ad, no people, no text: "+it.name:"Character reference sheet on a plain light background, the same person shown front view, three-quarter view and full body, no text: "+it.name});
-      $("gstat").textContent="Sending "+idx.length+" image"+(idx.length===1?"":"s")+" to Higgsfield…";
-      return mcp.callTool(HFG,"generate_image_batch",{context:"Reference sheets that keep characters and places consistent in a drama ad.",requests:idx.map(function(i){var it=gen.items[i];return {index:i,params:{model:"nano_banana_3",prompt:it.prompt+(note?" Change from the last version: "+note:""),resolution:"2k",aspect_ratio:"16:9",use_case:it.kind==="loc"?"places":"characters",use_unlim:false}}})})})
-    .then(function(r){var t=gtext(r),got=0,seen={};
-      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id||seen[id[0]])return;var m=line.match(/(?:^|[^\w-])(\d{1,2})\s*[,:|]\s*[0-9a-f]{8}-/);var i=m?parseInt(m[1],10):NaN;if(idx.indexOf(i)<0||gen.items[i].fresh)i=idx.filter(function(k){return !gen.items[k].fresh})[0];if(i==null)return;seen[id[0]]=1;var it=gen.items[i];it.job=id[0];it.url="";it.status="";it.fresh=true;got++});
-      gen.items.forEach(function(x){delete x.fresh});gen.ok=false;
-      if(!got){$("gstat").textContent="Higgsfield didn't start the images. "+t.slice(0,180);return}
-      logAct("Generated "+got+" reference image"+(got===1?"":"s")+" ("+fmt(got*0.75,2)+" credits)");saveST();gdraw();return gpoll(0).then(function(){var okn=gen.items.filter(function(x){return x.url}).length,bad=gen.items.filter(function(x){return x.status==="failed"}).length;$("gstat").textContent=okn+" ready"+(bad?", "+bad+" failed":"")+". Look at each one, then approve or redo.";})})
-    .catch(function(e){$("gstat").textContent=gsay(e)}).then(function(){gbusy=false;gdraw()});
-  }
-  $("ggo").addEventListener("click",function(){if(!gen)return;var idx=[];gen.items.forEach(function(x,i){if(!x.job)idx.push(i)});if(idx.length)grun(idx,"")});
-  $("gok").addEventListener("click",function(){if(!gen)return;gen.ok=true;if(ST.step<4)ST.step=4;logAct("Approved the reference images");saveST();gdraw();$("gstat").textContent="Approved. Next is one short test clip to prove the look and voices."});
+      saveST();wdraw();$(stat).textContent=items.filter(function(x){return okUrl(x.url)}).length+" of "+items.filter(function(x){return x.job}).length+" ready. Video can take a few minutes; you can leave this open.";
+      return new Promise(function(ok){setTimeout(ok,5000)}).then(function(){return poll(items,stat,n+1,max)})})}
+  function submit(tool,items,reqs,stat){
+    return mcp.callTool(HFG,tool,{context:"Reference images and clips for a drama ad the editor is producing.",requests:reqs}).then(function(r){var t=gtext(r),got=0,seen={},free=items.slice();
+      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id||seen[id[0]]||!free.length)return;var m=line.match(/(?:^|[^\w-])(\d{1,2})\s*[,:|]\s*[0-9a-f]{8}-/),it=null;
+        if(m){var k=parseInt(m[1],10);if(items[k]&&free.indexOf(items[k])>=0)it=items[k]}if(!it)it=free[0];free.splice(free.indexOf(it),1);seen[id[0]]=1;it.job=id[0];it.url="";it.status="";got++});
+      if(!got){$(stat).textContent="Higgsfield didn't start it. "+t.slice(0,200);return 0}saveST();wdraw();return got})}
+  function busyW(on){wbusy=on;wdraw()}
+  function runSheets(idx,note){var w=W();if(wbusy||!w)return;if(!mcp){$("gstat").textContent=GERR.server_not_connected;return}
+    busyW(true);$("gstat").textContent="Writing the prompts…";var items=idx.map(function(i){return w.sheets[i]}),need=items.filter(function(x){return !x.prompt});
+    var pr=need.length&&sample&&script?sample.json(GASK+JSON.stringify(need.map(function(x){return x.name+(x.kind==="loc"?" (location)":" (character)")}))+"\n\nSCRIPT:\n"+script.slice(0,40000)).then(function(d){var sh=d&&Array.isArray(d.sheets)?d.sheets:[];if(d&&d.style)w.style=String(d.style).slice(0,300);need.forEach(function(x,k){var p=sh[k]&&String(sh[k].prompt||"").trim();if(p)x.prompt=p.slice(0,1200)})}).catch(function(){}):Promise.resolve();
+    pr.then(function(){items.forEach(function(x){if(!x.prompt)x.prompt=x.kind==="loc"?"Empty establishing plate of this location for a short drama ad, no people, no text: "+x.name:"Character reference sheet on a plain light background, the same person shown front view, three-quarter view and full body, no text: "+x.name});
+      $("gstat").textContent="Sending "+items.length+" image"+(items.length===1?"":"s")+" to Higgsfield…";
+      return submit("generate_image_batch",items,items.map(function(x,i){return {index:i,params:{model:"nano_banana_3",prompt:x.prompt+(note?" Change from the last version: "+note:""),resolution:"2k",aspect_ratio:"16:9",use_case:x.kind==="loc"?"places":"characters",use_unlim:false}}}),"gstat")})
+    .then(function(got){if(!got)return;w.sheetsOk=false;logAct("Generated "+got+" reference image"+(got===1?"":"s")+" ("+cr(got*0.75)+" credits)");saveST();return poll(items,"gstat",0,60).then(function(){$("gstat").textContent="Look at each one, then approve or redo."})})
+    .catch(function(e){$("gstat").textContent=gsay(e)}).then(function(){busyW(false)})}
+  function writePrompts(w,items,stat){var need=items.filter(function(x){return !x.prompt});if(!need.length)return Promise.resolve();
+    if(!sample||!script)return Promise.reject({message:"attach the script again so the prompts can be written"});
+    var refs=w.sheets.filter(function(x){return x.job&&okUrl(x.url)}).map(function(x,i){return "Image "+(i+1)+" is "+(x.kind==="loc"?"the location plate for "+x.name+": match the place and light.":x.name+"'s character sheet: match face, hair, outfit and proportions.")}).join(" ");
+    var groups=[];for(var i=0;i<need.length;i+=3)groups.push(need.slice(i,i+3));var done=0;
+    return groups.reduce(function(p,g){return p.then(function(){$(stat).textContent="Writing the prompts… "+done+" of "+need.length;
+      return sample.json(VASK+"STYLE: "+(w.style||"match the script's reference")+"\nREFS: "+(refs||"none")+" If a reference video is attached it is a finished clip from this ad: match its look and voices only, never its dialogue or actions.\nCLIPS: "+JSON.stringify(g.map(function(x){return {label:x.label,seconds:x.s,covers:x.covers}}))+"\n\nSCRIPT:\n"+script.slice(0,40000)).then(function(d){var a=d&&Array.isArray(d.prompts)?d.prompts:[];g.forEach(function(x,k){var q=a[k]&&String(a[k].prompt||"").trim();if(q)x.prompt=q.slice(0,3000)});done+=g.length})})},Promise.resolve()).then(function(){var miss=need.filter(function(x){return !x.prompt});if(miss.length)throw{message:"Claude couldn't write the prompt for "+miss[0].label+". Try again"};saveST()})}
+  function runClips(idx,note,which){var w=W(),stat=which+"stat";if(wbusy||!w)return;if(!mcp){$(stat).textContent=GERR.server_not_connected;return}
+    busyW(true);var items=idx.map(function(i){return w.clips[i]}),tc=w.clips[w.test|0];
+    writePrompts(w,items,stat).then(function(){
+      var med=w.sheets.filter(function(x){return x.job&&okUrl(x.url)}).map(function(x){return {role:"image_references",value:x.job}});
+      var chunks=[];for(var i=0;i<items.length;i+=12)chunks.push(items.slice(i,i+12));var total=0;
+      return chunks.reduce(function(p,ch){return p.then(function(){$(stat).textContent="Sending "+ch.length+" clip"+(ch.length===1?"":"s")+" to Higgsfield…";
+        return submit("generate_video_batch",ch,ch.map(function(x,k){var m=med.slice();if(x!==tc&&tc&&tc.job&&okUrl(tc.url))m.push({role:"video_references",value:tc.job});
+          return {index:k,params:{model:"happy_wan_prime",prompt:x.prompt+(note?"\nCHANGE FROM THE LAST VERSION: "+note:""),duration:Math.max(2,Math.min(45,Math.round(x.s))),resolution:"720p",aspect_ratio:"9:16",generate_audio:true,use_unlim:false,medias:m}}}),stat).then(function(g){total+=g||0})})},Promise.resolve()).then(function(){return total})})
+    .then(function(got){if(!got)return;var secs=items.reduce(function(a,x){return a+(x.job?x.s:0)},0);if(which==="v")w.testOk=false;else w.clipsOk=false;if(ST.step<6&&which==="b")ST.step=6;
+      logAct("Generated "+got+" clip"+(got===1?"":"s")+" ("+cr(secs*3)+" credits)");var cur=ST.scripts.filter(function(s){return s.id===ST.current})[0];if(cur)cur.used=(Number(cur.used)||0)+secs*3;saveST();
+      return poll(items,stat,0,240).then(function(){$(stat).textContent="Watch with sound on, then approve or redo."})})
+    .catch(function(e){$(stat).textContent=gsay(e)}).then(function(){busyW(false)})}
+  $("ggo").addEventListener("click",function(){var w=W();if(!w)return;var idx=[];w.sheets.forEach(function(x,i){if(!x.job)idx.push(i)});if(idx.length)runSheets(idx,"")});
+  $("gok").addEventListener("click",function(){var w=W();if(!w)return;w.sheetsOk=true;if(ST.step<4)ST.step=4;logAct("Approved the reference images");saveST();wdraw();$("gstat").textContent="Approved.";try{$("vcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("vgo").addEventListener("click",function(){var w=W();if(w)runClips([w.test|0],"","v")});
+  $("vok").addEventListener("click",function(){var w=W();if(!w)return;w.testOk=true;if(ST.step<5)ST.step=5;logAct("Approved the test clip");saveST();wdraw();$("vstat").textContent="Approved.";try{$("bcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("bgo").addEventListener("click",function(){var w=W();if(!w)return;var idx=[];w.clips.forEach(function(c,i){if(i!==(w.test|0)&&!c.job)idx.push(i)});if(idx.length)runClips(idx,"","b")});
+  $("bok").addEventListener("click",function(){var w=W();if(!w)return;w.clipsOk=true;if(ST.step<9)ST.step=9;logAct("Approved the clips");saveST();wdraw();$("bstat").textContent="Approved.";try{$("ocard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("ocopy").addEventListener("click",function(){var w=W();if(!w)return;
+    copy("Finish this AI drama ad with the ai-drama-happy-wan skill. The clips are already generated in the Meta Team workspace on Higgsfield, so do not generate video again. Download them, then in post: cut the dead air, add one-line captions timed from the audio, the disclaimer, the headline and the call-to-action button, add background music that fits each scene under the voices, and join each hook to the main body. Give me 8 files (V1 to V7 plus MAIN BODY) in the team name format, saved in a Final folder.\n\nSCRIPT: "+(srcLink||w.title)+"\n\nCLIPS:\n"+w.clips.map(function(c){return c.label+" ("+c.s+" s): "+(c.url||"not generated")}).join("\n")+"\n\nREFERENCE IMAGES:\n"+w.sheets.map(function(s){return s.name+": "+(s.url||"none")}).join("\n"),$("ocopied"))});
+  var rh=$("rvHave");if(rh)rh.addEventListener("click",function(){window.kitShowRv=true;wdraw()});
+  if(typeof onST==="function")onST(wdraw);addEventListener("hashchange",wdraw);setTimeout(function(){wdraw();var w=W();if(w&&mcp){var p=w.sheets.concat(w.clips).filter(function(x){return x.job&&!okUrl(x.url)&&x.status!=="failed"});if(p.length)poll(p,"bstat",0,240)}},1500);
 
   function copy(text,note){try{navigator.clipboard.writeText(text).then(function(){note.textContent="Copied."},function(){note.textContent="Copy was blocked. Select the text and copy it by hand."})}catch(e){note.textContent="Copy was blocked. Select the text and copy it by hand."}}
   $("rcopy").addEventListener("click",function(){if(!plan)return;
