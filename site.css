@@ -289,6 +289,16 @@ dialog#edDlg::backdrop{background:rgba(4,3,5,.72);backdrop-filter:blur(3px)}
 .edp img,.edp video{width:100%;max-height:62vh;object-fit:contain;display:block}
 #edMsgs{min-height:180px;max-height:42vh}
 .gt .ph{cursor:pointer}
+#edDlg .send{display:flex;gap:8px;align-items:center;margin-top:12px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.35)}
+#edDlg .send:focus-within{border-color:rgba(255,140,40,.55);box-shadow:0 0 18px rgba(255,122,26,.22)}
+#edDlg #edIn{flex:1;min-width:0;appearance:none;border:0;outline:0;background:transparent;color:var(--text);font:500 14.5px var(--body);padding:9px 0}
+#edDlg #edIn::placeholder{color:var(--mute)}
+#edDlg #edSend{border:0;color:#1a0d02;background:linear-gradient(140deg,var(--o2),var(--o1));padding:9px 18px;font-size:13.5px}
+#edDlg #edSend[disabled]{opacity:.5}
+#edDlg .acts{margin-top:14px;justify-content:space-between}
+#edDlg #edGo{padding:12px 22px;font-size:14px}
+#edDlg #edGo[disabled]{opacity:.4;box-shadow:none;cursor:default}
+#edDlg #edMsgs{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:18px;padding:14px}
 
 
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:end;height:230px;border-bottom:1px solid var(--line);padding-top:26px}

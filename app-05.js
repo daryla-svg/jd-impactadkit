@@ -150,13 +150,13 @@ var NEXT=[
   /* editor pop-up with chat */
   var ed=null,EASK='You help a video editor fix one generated item for an AI drama ad. Reply with only one JSON object: {"reply":string,"change":string}. "reply" is one or two short plain sentences to the editor: what you will change, or one question if their note is unclear. "change" is the full instruction for the regeneration, combining everything they asked for in this chat so far, under 60 words, concrete and visual; empty if you still need an answer. Never name a real person. ';
   function edMsg(cls,text){var m=el("div","msg "+cls,text);$("edMsgs").appendChild(m);$("edMsgs").scrollTop=1e6}
-  function edSync(){if(!ed)return;var ok=!!ed.change||ed.it.status==="failed";$("edGo").disabled=!ok||wbusy||ed.wait;$("edGo").textContent=ed.label;$("edSend").disabled=!!ed.wait}
+  function edSync(){if(!ed)return;var ok=!!ed.change||ed.it.status==="failed";$("edGo").disabled=!ok||wbusy||ed.wait;$("edGo").textContent=ed.label+" credits";$("edStat").textContent=ok?"Ready when you are.":ed.wait?"Thinking…":"Redo unlocks after you say what to change.";$("edSend").disabled=!!ed.wait}
   function openEd(it,video,label,onRedo){ed={it:it,video:video,label:label,onRedo:onRedo,change:"",log:[],wait:false};
     $("edH").textContent=it.name||it.label;$("edSub").textContent=video?it.s+" seconds":(it.kind==="loc"?"Location plate":"Character sheet");
     var p=$("edP");p.textContent="";var src=PV[it.job];if(src){var md=document.createElement(video?"video":"img");if(video){md.controls=true;md.playsInline=true}md.src=src;p.appendChild(md)}else p.textContent=it.status==="failed"?"This one failed.":"Preview is loading…";
     var fl=$("edFull");fl.hidden=!okUrl(it.url);if(okUrl(it.url))fl.href=it.url;
     $("edMsgs").textContent="";edMsg("a",it.status==="failed"?"This one failed. Press Redo to make it again, or tell me what to change first.":"What should change? Tell me in your own words and I'll redo just this "+(video?"clip":"image")+".");
-    $("edIn").value="";$("edStat").textContent="";edSync();var d=$("edDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+    $("edIn").value="";edSync();var d=$("edDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
   function edSend(){if(!ed||ed.wait)return;var tx=$("edIn").value.trim();if(!tx)return;$("edIn").value="";edMsg("u",tx);ed.log.push("Editor: "+tx);
     if(!sample){ed.change=(ed.change?ed.change+" ":"")+tx;edMsg("a","Got it. Press Redo to make it again with that change.");edSync();return}
     ed.wait=true;edSync();var cur=ed;
