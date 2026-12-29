@@ -239,6 +239,17 @@ dialog#pfDlg::backdrop{background:rgba(4,3,5,.72);backdrop-filter:blur(3px)}#pfI
 @media(max-width:640px){.kv4{grid-template-columns:1fr 1fr}}
 
 
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.gt{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden;display:flex;flex-direction:column}
+.gt .ph{aspect-ratio:16/9;display:grid;place-items:center;background:rgba(0,0,0,.35);color:var(--mute);font-size:12.5px;text-align:center;padding:8px}
+.gt .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gt .ph.has{padding:0}
+.gt .meta{padding:10px 12px;display:grid;gap:8px}
+.gt b{font-size:14px}.gt small{color:var(--mute);font-size:12px}
+.gt .redo{display:flex;gap:6px}.gt .redo input{flex:1;min-width:0;font:13px var(--body);color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.gt .redo button{padding:7px 11px;font-size:12.5px}
+
+
 .tl{position:relative;display:grid;gap:14px;padding-left:76px}
 .tl::before{content:"";position:absolute;left:31px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--o1),var(--o2));box-shadow:0 0 14px rgba(255,122,26,.9)}
 .step{position:relative;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:18px 22px;border-radius:18px}

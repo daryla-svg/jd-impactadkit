@@ -42,7 +42,7 @@ var NEXT=[
   function say(code){return ERR[code]||"Something went wrong reaching Claude. Try again."}
   function words(t){return (t.trim().match(/\S+/g)||[]).length}
   function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*3);$("sgo").disabled=plan?false:(!sample||!w||!!ctl);$("sgo").textContent=plan?"Next step":"Start the work"}
-  function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;
+  function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;if($("gcard"))$("gcard").hidden=true;
     if(script){logAct("Attached a script: "+String(name).slice(0,60));saveST();$("sname").textContent=name;$("sprev").textContent=script.slice(0,260)+(script.length>260?"…":"");$("sloaded").hidden=false;$("sstat").textContent=sample?"Ready. Press Start the work.":"Attached. Building the plan isn't connected on this site yet."}
     else{$("sloaded").hidden=true;$("sstat").textContent="That document came back empty. Try the other way of attaching it."}
     quick()}
@@ -57,7 +57,7 @@ var NEXT=[
   var drop=$("drop");["dragover","dragenter"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
   ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
   drop.addEventListener("drop",function(e){load(e.dataTransfer.files[0])});
-  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;$("sres").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
+  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;$("sres").hidden=true;if($("gcard"))$("gcard").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
   /* Google Doc link: read through the viewer's own Google Docs connector. The tool's argument names are read from the connector, not assumed. */
   var GD="Google Docs",GERR={server_not_connected:"Google Doc links aren't connected on this site yet. Upload the Word file instead.",needs_reauth:"Google Docs needs reconnecting in your Claude. Reconnect it, or upload the Word file instead.",selection_required:"Choose which Google Docs connector to use in Claude, then try again.",consent_required:"Permission wasn't given, so the doc wasn't read. Press Attach to try again.",not_granted:"Permission wasn't given, so the doc wasn't read.",blocked_by_policy:"Your organization doesn't allow this page to read Google Docs. Upload the Word file instead.",response_too_large:"That doc is too long to read this way. Upload the Word file instead.",tool_error:"Google Docs couldn't open that doc. Check that you have access to it, or upload the Word file."};
   function runs(o,out){if(!o||typeof o!=="object")return out;if(Array.isArray(o)){o.forEach(function(x){runs(x,out)});return out}if(o.textRun&&typeof o.textRun.content==="string")out.push(o.textRun.content);for(var k in o)if(k!=="textRun")runs(o[k],out);return out}
@@ -109,12 +109,61 @@ var NEXT=[
   }
   function busy(on){$("sgo").disabled=on||!sample;$("sstop").hidden=!on;$("csend").disabled=on||!sample;$("cstop").hidden=true}
   $("sgo").addEventListener("click",function(){
-    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}location.hash="#"+NEXT[Math.min(ST.step,NEXT.length-1)][2];return}
+    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}showGen();return}
     var t=script;if(!t||!sample||ctl)return;ctl=new AbortController();busy(true);$("sstat").textContent="Claude is reading the script. This can take a minute…";
-    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step."})
+    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step to make the reference images."})
       .catch(function(e){$("sstat").textContent=e&&e.code==="cancelled"?"Stopped.":say(e&&e.code)}).then(function(){ctl=null;busy(false);quick()});
   });
   $("sstop").addEventListener("click",function(){if(ctl)ctl.abort()});
+  /* reference images, generated from this page through the viewer's Higgsfield connector */
+  var HFG="Higgsfield MCP",gen=null,gbusy=false,UU=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+  var GASK='You write image prompts for reference sheets used to keep an AI drama ad consistent. Reply with only one JSON object: {"style":string,"sheets":[{"name":string,"prompt":string}]}. "style" is one sentence naming the visual look the script or its reference implies (for example a warm 2D storybook cartoon, or realistic handheld phone footage). Write one sheet per name in NAMES, in the same order, with the same name. For a character: a character reference sheet on a plain light background showing the same person three times, front view, three-quarter view and full body, with age, build, face, hair and the exact outfit they wear in the story; no text or labels. For a location: an empty establishing plate of that place with the time of day and light from the script, no people, no text. Each prompt is 50 to 90 words, starts with the style, and never names a real person. NAMES: ';
+  function gtext(r){var p=r&&r.payload;if(typeof p==="string")return p;var t=(r&&r.content||[]).filter(function(b){return b&&b.type==="text"}).map(function(b){return b.text}).join("\n");return t||(p?JSON.stringify(p):"")}
+  var GERR={server_not_connected:"Higgsfield isn't connected in your Claude. Add the full Higgsfield connector (see Install), then try again.",needs_reauth:"Higgsfield needs reconnecting in your Claude.",consent_required:"Permission wasn't given, so nothing was generated.",not_granted:"Permission wasn't given, so nothing was generated.",blocked_by_policy:"Your organization doesn't allow this page to use Higgsfield."};
+  function gsay(e){return GERR[e&&e.code]||("Higgsfield didn't accept that"+(e&&e.message?": "+String(e.message).slice(0,160):".")+" Nothing else was started.")}
+  function gdraw(){var g=$("ggrid");g.textContent="";if(!gen)return;
+    gen.items.forEach(function(it,i){var t=el("div","gt"),ph=el("div","ph"),m=el("div","meta");
+      if(it.url){ph.className="ph has";var im=document.createElement("img");im.alt=it.name;im.loading="lazy";im.onerror=function(){ph.className="ph";ph.textContent="";var a=el("a",null,"Open the image");a.href=it.url;a.target="_blank";a.rel="noopener";a.style.color="var(--o2)";ph.appendChild(a)};im.src=it.url;ph.appendChild(im)}
+      else ph.textContent=it.status==="failed"?"This one failed. Use Redo.":it.job?"Generating…":"Not generated yet";
+      m.appendChild(el("b",null,it.name));m.appendChild(el("small",null,it.kind==="loc"?"Location plate":"Character sheet"));
+      if(it.url){var a2=el("a",null,"Open full size");a2.href=it.url;a2.target="_blank";a2.rel="noopener";a2.style.cssText="color:var(--o2);font-size:12.5px";m.appendChild(a2)}
+      if(it.url||it.status==="failed"){var r=el("div","redo"),inp=document.createElement("input");inp.placeholder="What should change?";inp.maxLength=200;var b=el("button","btn2","Redo · 0.75");b.type="button";
+        b.addEventListener("click",function(){if(gbusy)return;var note=inp.value.trim();if(!note&&it.status!=="failed"){inp.focus();return}grun([i],note)});r.appendChild(inp);r.appendChild(b);m.appendChild(r)}
+      t.appendChild(ph);t.appendChild(m);g.appendChild(t)});
+    var left=gen.items.filter(function(x){return !x.job}).length,done=gen.items.every(function(x){return x.url});
+    $("ggo").hidden=!left;$("ggo").textContent="Generate "+left+" image"+(left===1?"":"s")+" · "+fmt(left*0.75,2)+" credits";$("ggo").disabled=gbusy||!mcp;$("gok").hidden=!done||gen.ok;
+  }
+  function showGen(){
+    if(!gen||gen.title!==plan.title){var items=[];plan.characters.forEach(function(c){items.push({name:String(c).slice(0,60),kind:"char"})});plan.locations.forEach(function(c){items.push({name:String(c).slice(0,60),kind:"loc"})});gen={title:plan.title,items:items.slice(0,12),ok:false}}
+    $("gcard").hidden=false;$("gnote").textContent=gen.items.length?"One sheet per character and one plate per location, so faces, outfits and places stay the same in every clip. Pressing Generate spends credits from your Higgsfield workspace.":"The plan found no characters or locations to make sheets for.";
+    $("gstat").textContent=mcp?"":"Open this dashboard in Claude with Higgsfield connected to generate here.";gdraw();try{$("gcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
+  }
+  function gpoll(n){var live=gen.items.map(function(x,i){return {index:i,job_id:x.job,x:x}}).filter(function(j){return j.job_id&&!j.x.url&&j.x.status!=="failed"});
+    if(!live.length||n>60)return Promise.resolve();
+    return mcp.callTool(HFG,"jobs_wait",{jobs:live.map(function(j){return {index:j.index,job_id:j.job_id}}),timeout_seconds:15}).then(function(r){var t=gtext(r);
+      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id)return;var it=gen.items.filter(function(x){return x.job===id[0]})[0];if(!it)return;
+        var u=line.match(/https:\/\/[^\s"',]+/);if(/\bcompleted\b/.test(line)&&u)it.url=u[0];else if(/\b(failed|nsfw|ip_detected|canceled|cancelled)\b/.test(line))it.status="failed"});
+      gdraw();var n2=gen.items.filter(function(x){return x.url}).length;$("gstat").textContent=n2+" of "+gen.items.filter(function(x){return x.job}).length+" ready…";
+      return new Promise(function(ok){setTimeout(ok,/all_terminal:\s*true/.test(t)?0:4000)}).then(function(){return gpoll(n+1)})})}
+  function grun(idx,note){
+    if(gbusy||!gen)return;if(!mcp){$("gstat").textContent=GERR.server_not_connected;return}
+    gbusy=true;gdraw();$("gstat").textContent="Writing the prompts…";
+    var need=idx.filter(function(i){return !gen.items[i].prompt});
+    var prompts=need.length&&sample?sample.json(GASK+JSON.stringify(need.map(function(i){return gen.items[i].name+(gen.items[i].kind==="loc"?" (location)":" (character)")}))+"\n\nSCRIPT:\n"+script.slice(0,40000)).then(function(d){var sh=d&&Array.isArray(d.sheets)?d.sheets:[];need.forEach(function(i,k){var p=sh[k]&&String(sh[k].prompt||"").trim();if(p)gen.items[i].prompt=p.slice(0,1500)})}).catch(function(){}):Promise.resolve();
+    prompts.then(function(){
+      idx.forEach(function(i){var it=gen.items[i];if(!it.prompt)it.prompt=it.kind==="loc"?"Empty establishing plate of this location for a short drama ad, no people, no text: "+it.name:"Character reference sheet on a plain light background, the same person shown front view, three-quarter view and full body, no text: "+it.name});
+      $("gstat").textContent="Sending "+idx.length+" image"+(idx.length===1?"":"s")+" to Higgsfield…";
+      return mcp.callTool(HFG,"generate_image_batch",{context:"Reference sheets that keep characters and places consistent in a drama ad.",requests:idx.map(function(i){var it=gen.items[i];return {index:i,params:{model:"nano_banana_3",prompt:it.prompt+(note?" Change from the last version: "+note:""),resolution:"2k",aspect_ratio:"16:9",use_case:it.kind==="loc"?"places":"characters",use_unlim:false}}})})})
+    .then(function(r){var t=gtext(r),got=0,seen={};
+      t.split("\n").forEach(function(line){var id=line.match(UU);if(!id||seen[id[0]])return;var m=line.match(/(?:^|[^\w-])(\d{1,2})\s*[,:|]\s*[0-9a-f]{8}-/);var i=m?parseInt(m[1],10):NaN;if(idx.indexOf(i)<0||gen.items[i].fresh)i=idx.filter(function(k){return !gen.items[k].fresh})[0];if(i==null)return;seen[id[0]]=1;var it=gen.items[i];it.job=id[0];it.url="";it.status="";it.fresh=true;got++});
+      gen.items.forEach(function(x){delete x.fresh});gen.ok=false;
+      if(!got){$("gstat").textContent="Higgsfield didn't start the images. "+t.slice(0,180);return}
+      logAct("Generated "+got+" reference image"+(got===1?"":"s")+" ("+fmt(got*0.75,2)+" credits)");saveST();gdraw();return gpoll(0).then(function(){var okn=gen.items.filter(function(x){return x.url}).length,bad=gen.items.filter(function(x){return x.status==="failed"}).length;$("gstat").textContent=okn+" ready"+(bad?", "+bad+" failed":"")+". Look at each one, then approve or redo.";})})
+    .catch(function(e){$("gstat").textContent=gsay(e)}).then(function(){gbusy=false;gdraw()});
+  }
+  $("ggo").addEventListener("click",function(){if(!gen)return;var idx=[];gen.items.forEach(function(x,i){if(!x.job)idx.push(i)});if(idx.length)grun(idx,"")});
+  $("gok").addEventListener("click",function(){if(!gen)return;gen.ok=true;if(ST.step<4)ST.step=4;logAct("Approved the reference images");saveST();gdraw();$("gstat").textContent="Approved. Next is one short test clip to prove the look and voices."});
+
   function copy(text,note){try{navigator.clipboard.writeText(text).then(function(){note.textContent="Copied."},function(){note.textContent="Copy was blocked. Select the text and copy it by hand."})}catch(e){note.textContent="Copy was blocked. Select the text and copy it by hand."}}
   $("rcopy").addEventListener("click",function(){if(!plan)return;
     copy("Make this AI drama ad with the ai-drama-happy-wan skill. Use Happy Wan Prime at 720p for video and Nano Banana 3 at 2K for images, in the Meta Team workspace. Time every line by counting the words as read aloud, with no padding. Clips can run up to 45 seconds. Show me the exact plan (clips, seconds, credits) and wait for my yes before spending anything. My own estimate is about "+plan.seconds+" seconds and "+plan.credits+" credits for "+plan.hooks+" hooks and "+plan.parts+" main body parts.\n\nSCRIPT:\n"+(srcLink||script),$("rcopied"))});
