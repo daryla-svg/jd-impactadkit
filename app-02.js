@@ -1,7 +1,7 @@
 
 /* ---------- One person's state. Kept in this browser and, when signed in, in that person's own record. ---------- */
 var KIT_STEPS=11;
-var ST={v:2,step:0,checks:{},scripts:[],log:[],current:"",profile:{name:"",title:"",pic:""},hf:null},stSubs=[];
+var VR=6.5;var ST={v:2,step:0,checks:{},scripts:[],log:[],current:"",profile:{name:"",title:"",pic:""},hf:null},stSubs=[];
 var ST_KEY=window.kitHost&&window.kitHost.use?null:"drama-ad-kit-state";
 (function(){if(!ST_KEY)return;try{var r=JSON.parse(localStorage.getItem("drama-ad-kit-state")||"null");if(r&&typeof r==="object")adoptST(r);else{var s=parseInt(localStorage.getItem("drama-ad-kit-step"),10);if(s>0)ST.step=Math.min(KIT_STEPS,s+1);var c=JSON.parse(localStorage.getItem("drama-ad-kit-checks")||"{}");if(c&&typeof c==="object")ST.checks=c}}catch(e){}})();
 function adoptST(r){ST.step=Math.min(KIT_STEPS,Math.max(0,parseInt(r.step,10)||0));if(r.v!==2&&ST.step>0)ST.step=Math.min(KIT_STEPS,ST.step+1);ST.v=2;ST.checks=r.checks&&typeof r.checks==="object"?r.checks:{};ST.scripts=Array.isArray(r.scripts)?r.scripts.slice(0,60):[];ST.log=Array.isArray(r.log)?r.log.slice(0,40):[];ST.current=String(r.current||"");var pr=r.profile&&typeof r.profile==="object"?r.profile:{};ST.profile={name:String(pr.name||"").slice(0,40),title:String(pr.title||"").slice(0,40),pic:okPic(pr.pic)?pr.pic:""};ST.work=r.work&&typeof r.work==="object"&&Array.isArray(r.work.sheets)&&Array.isArray(r.work.clips)?r.work:null;ST.hf=r.hf&&typeof r.hf==="object"&&isFinite(Number(r.hf.bal))?{bal:Number(r.hf.bal),day:Number(r.hf.day)||0,week:Number(r.hf.week)||0,at:String(r.hf.at||"")}:null}
