@@ -41,7 +41,7 @@ var NEXT=[
   var ERR={not_granted:"Claude isn't allowed for this page in this view, so this feature is off.",sampling_disabled:"Claude isn't available for this account.",rate_limited:"Claude is busy or you've reached a usage limit. Try again later.",session_expired:"Your session expired. Sign in again, then retry.",refused:"Claude declined this request. Change what it asks and try again.",prompt_too_large:"That's too much text for one check. Trim the script and try again.",invalid_json:"Claude's answer couldn't be read as a plan. Press Start the work to try again.",empty_completion:"Claude returned nothing. Try again with a shorter script."};
   function say(code){return ERR[code]||"Something went wrong reaching Claude. Try again."}
   function words(t){return (t.trim().match(/\S+/g)||[]).length}
-  function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*VR);$("sgo").disabled=plan?false:(!sample||!w||!!ctl);$("sgo").textContent=plan?"Next step":"Start the work"}
+  function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*VR);$("sgo").disabled=plan?false:(!sample||!w||!!ctl);$("sgo").textContent=plan?"Next: Plan":"Start the work"}
   function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;
     if(script){var w0=ST.work;if(w0&&typeof w0==="object"&&!w0.script){w0.script=script.slice(0,40000);w0.link=link||""}logAct("Attached a script: "+String(name).slice(0,60));saveST();$("sname").textContent=name;$("sprev").textContent=script.slice(0,260)+(script.length>260?"…":"");$("sloaded").hidden=false;$("sstat").textContent=sample?"Ready. Press Start the work.":"Attached. Building the plan isn't connected on this site yet."}
     else{$("sloaded").hidden=true;$("sstat").textContent="That document came back empty. Try the other way of attaching it."}
@@ -57,7 +57,7 @@ var NEXT=[
   var drop=$("drop");["dragover","dragenter"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
   ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
   drop.addEventListener("drop",function(e){load(e.dataTransfer.files[0])});
-  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;$("sres").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
+  $("sclear").addEventListener("click",function(){script="";srcLink="";plan=null;ST.planData=null;if(!ST.work)ST.wz=0;saveST();$("sres").hidden=true;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";quick()});
   /* Google Doc link: read through the viewer's own Google Docs connector. The tool's argument names are read from the connector, not assumed. */
   var GD="Google Docs",GERR={server_not_connected:"Google Doc links aren't connected on this site yet. Upload the Word file instead.",needs_reauth:"Google Docs needs reconnecting in your Claude. Reconnect it, or upload the Word file instead.",selection_required:"Choose which Google Docs connector to use in Claude, then try again.",consent_required:"Permission wasn't given, so the doc wasn't read. Press Attach to try again.",not_granted:"Permission wasn't given, so the doc wasn't read.",blocked_by_policy:"Your organization doesn't allow this page to read Google Docs. Upload the Word file instead.",response_too_large:"That doc is too long to read this way. Upload the Word file instead.",tool_error:"Google Docs couldn't open that doc. Check that you have access to it, or upload the Word file."};
   function runs(o,out){if(!o||typeof o!=="object")return out;if(Array.isArray(o)){o.forEach(function(x){runs(x,out)});return out}if(o.textRun&&typeof o.textRun.content==="string")out.push(o.textRun.content);for(var k in o)if(k!=="textRun")runs(o[k],out);return out}
@@ -86,7 +86,7 @@ var NEXT=[
   var ASK='You are checking an AI drama ad script for a video editor. Reply with only one JSON object and no other text, in this shape: {"title":string,"hooks":[{"label":"V1","voice":"narrator|child|adult|fast","words":number}],"scenes":[{"n":number,"summary":string,"voice":"narrator|child|adult|fast","words":number}],"characters":[string],"locations":[string],"flags":[{"level":"fix|check","text":string}]}. Rules: "words" is the count of words actually spoken aloud in that hook or scene: dialogue and narration only, never stage directions, editor notes, headings or speaker labels. "voice" is who speaks most there: narrator (off-screen storyteller), child, adult, or fast (quick casual banter). "summary" is at most 10 words. "characters" lists each on-screen character that needs a reference sheet, by name. "locations" lists each distinct setting. "flags" are things the editor must settle before generating, at most 8, each under 25 words: a real named person appears on screen; income, health or results claims that need a disclaimer; a prop that is destroyed or removed and must stay gone; a scene with more than four characters; missing hooks or main body; a line where the speaker is unclear. Use level "fix" only for things that block generation. If the text is not a script, return empty arrays and one flag saying so.\n\nSCRIPT:\n';
   function sec(w,v){return Math.max(2,Math.ceil((Number(w)||0)/(PACE[v]||3.4)))}
   function row(tb,cells){var tr=el("tr");cells.forEach(function(c){tr.appendChild(el("td",null,String(c)))});tb.appendChild(tr)}
-  function render(d){
+  function render(d,quiet){
     var hooks=Array.isArray(d.hooks)?d.hooks:[],scenes=Array.isArray(d.scenes)?d.scenes:[],tb=$("rplan");tb.textContent="";var total=0,clips=0;
     var CL=[];hooks.forEach(function(h,i){var s=sec(h.words,h.voice);total+=s;clips++;CL.push({label:"Hook "+String(h.label||"V"+(i+1)).slice(0,12),kind:"hook",s:s,covers:"hook "+String(h.label||"V"+(i+1)).slice(0,12)+" only"});row(tb,["Hook "+String(h.label||"V"+(i+1)).slice(0,12),VNAME[h.voice]||"Mixed",Number(h.words)||0,s,s*VR])});
     var parts=[],cur=null;
@@ -107,16 +107,39 @@ var NEXT=[
     flags.forEach(function(f){var r=el("div","flag");r.appendChild(el("em",f.level==="fix"?"fix":null,f.level==="fix"?"Fix":"Check"));r.appendChild(el("span",null,String(f.text||"").slice(0,240)));fl.appendChild(r)});
     if(!flags.length)fl.appendChild(el("p","mute","Nothing flagged."));
     plan={clips:CL,title:String(d.title||""),seconds:total,credits:Math.round(cr),hooks:hooks.length,parts:parts.length,characters:chars,locations:locs,flags:flags.map(function(f){return String(f.text||"")})};
-    $("sres").hidden=false;addScript(plan);wdraw();
+    $("sres").hidden=false;if(!quiet){addScript(plan);ST.planData=d;ST.wz=1;saveST()}wdraw();
   }
   function busy(on){$("sgo").disabled=on||!sample;$("sstop").hidden=!on;$("csend").disabled=on||!sample;$("cstop").hidden=true}
   $("sgo").addEventListener("click",function(){
-    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}showWork();return}
+    if(plan){wzGo(1);return}
     var t=script;if(!t||!sample||ctl)return;ctl=new AbortController();busy(true);$("sstat").textContent="Claude is reading the script. This can take a minute…";
-    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step."})
+    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready."})
       .catch(function(e){$("sstat").textContent=e&&e.code==="cancelled"?"Stopped.":say(e&&e.code)}).then(function(){ctl=null;busy(false);quick()});
   });
   $("sstop").addEventListener("click",function(){if(ctl)ctl.abort()});
+  /* one step at a time */
+  var WZN=["Script","Plan","Images","Test clip","All clips","Output"],wzArm=0;
+  function wzReach(){var w=W();return !plan&&!w?0:!w?1:!w.sheetsOk?2:!w.testOk?3:!w.clipsOk?4:5}
+  function wzCur(){var r=wzReach(),c=parseInt(ST.wz,10);if(isNaN(c))c=r;return Math.max(0,Math.min(c,r))}
+  function wzGo(n){ST.wz=Math.max(0,Math.min(n,wzReach()));saveST();wdraw();try{$("stg").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
+  function wz(){
+    if(!plan&&ST.planData&&typeof ST.planData==="object"){try{render(ST.planData,true)}catch(e){}}
+    var c=wzCur(),r=wzReach(),w=W(),st=$("stg").children;
+    for(var k=0;k<st.length;k++){st[k].className=(k<c?"done":k===c?"on":"")+(k<=r&&k!==c?" can":"")}
+    $("sgrid").hidden=c!==0;$("sres").hidden=c!==1||!plan;$("swork").hidden=c<2||!w;
+    if(w){$("gcard").hidden=c!==2;$("vcard").hidden=c!==3;$("bcard").hidden=c!==4;$("ocard").hidden=c!==5}
+    $("wznav").hidden=c===0&&r===0;$("wzBack").hidden=c===0;
+    var nx=$("wzNext");nx.hidden=c>=5;nx.textContent=c<5?"Next: "+WZN[c+1]:"";
+    nx.disabled=c===1?!plan:c>=r;
+    $("wzNew").textContent=wzArm?"Yes, clear this and start again":"Start again";
+    if(c===1&&!plan&&w)$("sres").hidden=true;
+  }
+  $("wzBack").addEventListener("click",function(){wzGo(wzCur()-1)});
+  $("wzNext").addEventListener("click",function(){var c=wzCur();if(c===1&&plan&&!(W()&&W().title===plan.title)){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step")}showWork();return}wzGo(c+1)});
+  $("wzNew").addEventListener("click",function(){
+    if(!wzArm){wzArm=1;wz();setTimeout(function(){wzArm=0;wz()},5000);return}
+    wzArm=0;ST.work=null;ST.planData=null;ST.wz=0;script="";srcLink="";plan=null;$("sloaded").hidden=true;$("sstat").textContent="";$("glink").value="";logAct("Started a new script");saveST();quick();wdraw()});
+  Array.prototype.forEach.call($("stg").children,function(s,k){s.addEventListener("click",function(){if(k<=wzReach())wzGo(k)})});
   /* create flow: images, test clip and all clips are generated from this page through the viewer's Higgsfield connector */
   var HFG="Higgsfield MCP",wbusy=false,UU=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
   var GASK='You write image prompts for reference sheets used to keep an AI drama ad consistent. Reply with only one JSON object: {"style":string,"sheets":[{"name":string,"prompt":string}]}. "style" is one sentence naming the visual look the script or its reference implies (for example a warm 2D storybook cartoon, or realistic handheld phone footage). Write one sheet per name in NAMES, in the same order, with the same name. For a character: a character reference sheet on a plain light background showing the same person three times, front view, three-quarter view and full body, with age, build, face, hair and the exact outfit they wear in the story; no text or labels. For a location: an empty establishing plate of that place with the time of day and light from the script, no people, no text. Each prompt is 50 to 90 words, starts with the style, and never names a real person. NAMES: ';
@@ -192,14 +215,14 @@ var NEXT=[
       $("ocard").hidden=!w.clipsOk;if(w.clipsOk){stage=5;$("onote").textContent=(w.title||"This script")+": "+w.clips.length+" clips and "+w.sheets.length+" reference images."}
       if(!mcp)["gstat","vstat","bstat"].forEach(function(k){if(!$(k).textContent)$(k).textContent="Open this dashboard in Claude with Higgsfield connected to generate here."});
     }
-    for(var k=0;k<st.length;k++)st[k].className=k<stage?"done":k===stage?"on":"";
+    wz();
     var lk=$("rvLock");if(lk){var has=!!(w&&w.clips.some(function(c){return okUrl(c.url)}))||!!window.kitHasFiles;lk.hidden=has;var gr=$("rvGrid");if(gr)gr.hidden=!has&&!window.kitShowRv}
   }
   function showWork(){
     var w=W();if(plan&&(!w||w.title!==plan.title)){var sheets=[];plan.characters.forEach(function(c){sheets.push({name:String(c).slice(0,60),kind:"char"})});plan.locations.forEach(function(c){sheets.push({name:String(c).slice(0,60),kind:"loc"})});
       var clips=(plan.clips||[]).slice(0,40).map(function(c){return {label:c.label,kind:c.kind,s:c.s,covers:c.covers}}),ti=0;clips.forEach(function(c,i){if(c.kind==="hook"&&(clips[ti].kind!=="hook"||c.s<clips[ti].s))ti=i});
-      ST.work={script:String(script||"").slice(0,40000),link:srcLink||"",title:plan.title,sheets:sheets.slice(0,12),clips:clips,test:ti,style:"",sheetsOk:false,testOk:false,clipsOk:false};saveST()}
-    wdraw();try{$("swork").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
+      ST.wz=2;ST.work={script:String(script||"").slice(0,40000),link:srcLink||"",title:plan.title,sheets:sheets.slice(0,12),clips:clips,test:ti,style:"",sheetsOk:false,testOk:false,clipsOk:false};saveST()}
+    if(wzCur()<2)ST.wz=2;wdraw();try{$("stg").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
   }
   function poll(items,stat,n,max){var live=items.filter(function(x){return x.job&&!okUrl(x.url)&&x.status!=="failed"});
     if(!live.length||n>max)return Promise.resolve();
@@ -241,11 +264,11 @@ var NEXT=[
       return poll(items,stat,0,240).then(function(){$(stat).textContent="Watch with sound on, then approve or redo."})})
     .catch(function(e){$(stat).textContent=gsay(e)}).then(function(){busyW(false)})}
   $("ggo").addEventListener("click",function(){var w=W();if(!w)return;var idx=[];w.sheets.forEach(function(x,i){if(!x.job)idx.push(i)});if(idx.length)runSheets(idx,"")});
-  $("gok").addEventListener("click",function(){var w=W();if(!w)return;w.sheetsOk=true;if(ST.step<4)ST.step=4;logAct("Approved the reference images");saveST();wdraw();$("gstat").textContent="Approved.";try{$("vcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("gok").addEventListener("click",function(){var w=W();if(!w)return;w.sheetsOk=true;ST.wz=3;if(ST.step<4)ST.step=4;logAct("Approved the reference images");saveST();wdraw();$("gstat").textContent="Approved.";try{$("stg").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
   $("vgo").addEventListener("click",function(){var w=W();if(w)runClips([w.test|0],"","v")});
-  $("vok").addEventListener("click",function(){var w=W();if(!w)return;w.testOk=true;if(ST.step<5)ST.step=5;logAct("Approved the test clip");saveST();wdraw();$("vstat").textContent="Approved.";try{$("bcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("vok").addEventListener("click",function(){var w=W();if(!w)return;w.testOk=true;ST.wz=4;if(ST.step<5)ST.step=5;logAct("Approved the test clip");saveST();wdraw();$("vstat").textContent="Approved.";try{$("stg").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
   $("bgo").addEventListener("click",function(){var w=W();if(!w)return;var idx=[];w.clips.forEach(function(c,i){if(i!==(w.test|0)&&!c.job)idx.push(i)});if(idx.length)runClips(idx,"","b")});
-  $("bok").addEventListener("click",function(){var w=W();if(!w)return;w.clipsOk=true;if(ST.step<9)ST.step=9;logAct("Approved the clips");saveST();wdraw();$("bstat").textContent="Approved.";try{$("ocard").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
+  $("bok").addEventListener("click",function(){var w=W();if(!w)return;w.clipsOk=true;ST.wz=5;if(ST.step<9)ST.step=9;logAct("Approved the clips");saveST();wdraw();$("bstat").textContent="Approved.";try{$("stg").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}});
   $("ocopy").addEventListener("click",function(){var w=W();if(!w)return;
     copy("Finish this AI drama ad with the ai-drama-happy-wan skill. The clips are already generated in the Meta Team workspace on Higgsfield, so do not generate video again. Download them, then in post: cut the dead air, add one-line captions timed from the audio, the disclaimer, the headline and the call-to-action button, add background music that fits each scene under the voices, and join each hook to the main body. Give me 8 files (V1 to V7 plus MAIN BODY) in the team name format, saved in a Final folder.\n\nSCRIPT: "+(srcLink||w.title)+"\n\nCLIPS:\n"+w.clips.map(function(c){return c.label+" ("+c.s+" s): "+(c.url||"not generated")}).join("\n")+"\n\nREFERENCE IMAGES:\n"+w.sheets.map(function(s){return s.name+": "+(s.url||"none")}).join("\n"),$("ocopied"))});
   var rh=$("rvHave");if(rh)rh.addEventListener("click",function(){window.kitShowRv=true;wdraw()});

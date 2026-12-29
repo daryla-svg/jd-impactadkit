@@ -207,10 +207,10 @@
   <div class="eyebrow">Create</div>
   <h2>Let's start the work</h2>
   <p class="mute" style="margin:0 0 10px;font-size:14px">First time here? <a href="#install" style="color:var(--o2)">Install the skill</a> before anything else.</p>
-  <p class="lead">From the script to clips you can watch, all on this page: plan, reference images, a test clip, then every clip. Each button shows its credits before anything is spent.</p>
+  <p class="lead">One step at a time, from the script to clips you can watch. Your progress is saved at every step, and each button shows its credits before anything is spent.</p>
   <div class="stg" id="stg"><span><i>1</i>Script</span><span><i>2</i>Plan</span><span><i>3</i>Images</span><span><i>4</i>Test clip</span><span><i>5</i>All clips</span><span><i>6</i>Output</span></div>
 
-  <div class="grid">
+  <div class="grid" id="sgrid">
     <div class="card span7">
       <div class="src">
         <div>
@@ -251,6 +251,7 @@
     </div>
 
 
+
     <p class="mute" style="font-size:13px;margin:14px 0 0">Claude read the script and counted the spoken words. The seconds and credits are worked out on this page from those counts. Treat the plan as an estimate and confirm it before spending.</p>
   </div>
   <div id="swork" hidden>
@@ -275,6 +276,13 @@
       <p style="font-size:14px;margin:6px 0 0">Every clip is above, ready to watch. The finishing pass (cut dead air, captions, headline, button, background music, and joining the 8 final files) is done by Claude in your chat, because this page cannot edit video. Copy the brief and paste it there.</p>
       <div class="acts"><button class="btn" id="ocopy" type="button">Copy the finishing brief</button><a class="btn2" href="#revise" style="text-decoration:none">Request a revision</a><span class="mute" id="ocopied" style="font-size:13px"></span></div>
     </div>
+  </div>
+  <div class="wznav" id="wznav">
+    <button class="btn2" id="wzBack" type="button">Back</button>
+    <span class="mute" id="wzSave" style="font-size:12.5px">Saved as you go</span>
+    <span style="flex:1"></span>
+    <button class="btn2" id="wzNew" type="button">Start again</button>
+    <button class="btn" id="wzNext" type="button">Next step</button>
   </div>
 </section>
 
