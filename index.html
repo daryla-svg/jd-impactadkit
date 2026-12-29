@@ -328,8 +328,8 @@
     <div class="card step" data-n="07"><div><h3>Generate in long parts <em class="auto">Automatic</em></h3><p>Clips run up to 45 seconds, so the main body needs fewer joins. The test clip goes in as a video reference to lock look and voices.</p></div><span class="where hf">Happy Wan Prime</span></div>
     <div class="card step" data-n="08"><div><h3>Check every clip <em class="auto">Automatic</em></h3><p>Each clip is transcribed and compared word for word with the script, then reviewed frame by frame on a contact sheet.</p></div><span class="where">Claude</span></div>
     <div class="card step" data-n="09"><div><h3>Fix only the broken part <em class="appr">You approve</em></h3><p>If a clip has a glitch, Claude remakes only those few seconds, not the whole clip. You approve each fix before it is made.</p></div><span class="where hf">Happy Wan Prime</span></div>
-    <div class="card step" data-n="10"><div><h3>Captions and title cards <em class="auto">Automatic</em></h3><p>Captions are timed from the audio, then the disclaimer, headline and end card are burned in.</p></div><span class="where">Claude</span></div>
-    <div class="card step" data-n="11"><div><h3>Join and deliver <em class="appr">You approve</em></h3><p>Parts are joined into one main body file. Each ad gets one folder with its hooks, main body, raw clips and references.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="10"><div><h3>Edit: cuts, captions, headline, button <em class="auto">Automatic</em></h3><p>Dead air is cut from every clip. Captions are timed from the audio, then the disclaimer, the headline and the call-to-action button are added. All of it is done in Claude and costs no credits.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="11"><div><h3>Music, combine and deliver <em class="appr">You approve</em></h3><p>Background music that fits each scene goes under the voices. Then every hook is joined to the main body: 8 files per ad, 7 hook versions plus the main body alone, named in the team format. Review notes are fixed the same way, only the part that was flagged.</p></div><span class="where">Claude</span></div>
   </div>
 </section>
 
@@ -385,7 +385,7 @@
 <section class="view" data-view="playbook">
   <div class="eyebrow">Playbook</div>
   <h2>The rules that keep it clean</h2>
-  <p class="lead">Nine standing rules. Several came from a mistake that cost credits once.</p>
+  <p class="lead">Twelve standing rules. Several came from a mistake that cost credits once.</p>
   <div class="grid">
     <div class="card rule"><div class="ic">01</div><div><h3>No spend without a yes</h3><p>The plan lists clips, seconds and credits. A redo is a new spend and needs its own yes.</p></div></div>
     <div class="card rule"><div class="ic">02</div><div><h3>Count, never guess</h3><p>Length comes from the word count at the measured pace. Guessing always ran long.</p></div></div>
@@ -393,9 +393,12 @@
     <div class="card rule"><div class="ic">04</div><div><h3>Fix the part, not the clip</h3><p>A glitch gets a short insert over the bad seconds. The rest of the clip stays.</p></div></div>
     <div class="card rule"><div class="ic">05</div><div><h3>First word rule</h3><p>Name the first word of the clip in the prompt, so the model doesn't repeat the reference clip's opening line.</p></div></div>
     <div class="card rule"><div class="ic">06</div><div><h3>State what's gone</h3><p>If a prop is destroyed in the story, say so in every later prompt. The burned tree came back until we did.</p></div></div>
-    <div class="card rule"><div class="ic">07</div><div><h3>One-line captions</h3><p>Three to five words, lowercase, plain white, 52 px Circular Bold. Orange is for the call to action only.</p></div></div>
+    <div class="card rule"><div class="ic">07</div><div><h3>One-line captions</h3><p>Three to five words, lowercase, plain white, small Circular Bold, set just below the middle of the frame. Orange is for the call to action only.</p></div></div>
     <div class="card rule"><div class="ic">08</div><div><h3>Disclaimer the whole way</h3><p>“Dramatization. This ad contains AI-Generated performers.” stays on screen for the full ad.</p></div></div>
     <div class="card rule"><div class="ic">09</div><div><h3>Post work stays in Claude</h3><p>Captions, title cards, cuts and joins cost no credits and finish in minutes.</p></div></div>
+    <div class="card rule"><div class="ic">10</div><div><h3>Always add background music</h3><p>Every ad gets instrumental music that follows the scene: playful, sad or hopeful. Keep it well under the voices and fade it out at the end.</p></div></div>
+    <div class="card rule"><div class="ic">11</div><div><h3>No dead air</h3><p>Cut every pause between lines and any silent stare at the end. Finish on the last word, held for a second with the button on screen.</p></div></div>
+    <div class="card rule"><div class="ic">12</div><div><h3>Eight files, one name format</h3><p>V1 to V7 are each hook joined to the main body, plus MAIN BODY alone. Name them “V1 - AD SCRIPT 0063 - TITLE - Copywriter: Name | Editor: Name”.</p></div></div>
   </div>
   <div class="grid" style="margin-top:16px">
     <div class="card span12">
@@ -420,6 +423,9 @@
       <div><b>Background people look identical</b><span>Give each person their own face, age and outfit in the prompt.</span></div>
       <div><b>An object glitches or turns see-through</b><span>Generate a short insert for those seconds and cut it over the bad part.</span></div>
       <div><b>Long pauses between lines</b><span>Cut them in the edit. No regeneration needed.</span></div>
+      <div><b>The music is too loud</b><span>Lower only the music and remix. The voices stay where they are, and no credits are spent.</span></div>
+      <div><b>Something fades or pops for a few frames</b><span>Cut those frames out in the edit. Regenerate only if the cut shows.</span></div>
+      <div><b>The ending feels odd</b><span>End on the last spoken word and hold that frame for a second, instead of a silent look at the camera.</span></div>
       <div><b>Captions drift out of sync</b><span>Re-time them from the audio. Never nudge them by hand.</span></div>
       <div><b>The estimate looks too long</b><span>Count the spoken words and divide by the speaker's pace, shown above.</span></div>
     </div></div>
@@ -462,16 +468,17 @@ RULES: only the exact lines above, spoken once. No music. No on-screen text, sub
         <label><input type="checkbox" id="c2"><span>Contact sheet reviewed: no glitches, props and outfits consistent</span></label>
         <label><input type="checkbox" id="c3"><span>Captions are one line, three to five words, in sync</span></label>
         <label><input type="checkbox" id="c4"><span>AI disclaimer is on screen from first frame to last</span></label>
-        <label><input type="checkbox" id="c5"><span>Headline and end card match the reference video's style</span></label>
-        <label><input type="checkbox" id="c6"><span>Main body is one file and each hook leads into it</span></label>
-        <label><input type="checkbox" id="c7"><span>Music added and levelled under the voices</span></label>
+        <label><input type="checkbox" id="c5"><span>Headline is clean and the call to action is a button</span></label>
+        <label><input type="checkbox" id="c6"><span>8 files: each hook joined to the main body, plus the main body alone, named in the team format</span></label>
+        <label><input type="checkbox" id="c7"><span>Background music fits each scene and sits well under the voices</span></label>
         <label><input type="checkbox" id="c8"><span>Compliance has signed off the claims and the founder's AI likeness</span></label>
       </div>
     </div>
     <div class="card span5 glow" style="padding-bottom:44px">
       <div class="chead"><h3>What goes in each script's folder</h3></div>
       <ul class="open">
-        <li><b>Hook V1 to V7.</b> Finished, captioned, ready to post.</li>
+        <li><b>Final.</b> The 8 files to upload: V1 to V7 (hook plus main body) and MAIN BODY, with music.</li>
+        <li><b>Hook V1 to V7.</b> Each hook on its own, captioned, no music.</li>
         <li><b>Main body.</b> One joined file, never loose parts.</li>
         <li><b>clips.</b> The raw generated clips, before captions.</li>
         <li><b>references.</b> Character sheets and the location plate.</li>

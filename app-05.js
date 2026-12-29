@@ -10,8 +10,8 @@ var NEXT=[
  ["Let the batch generate","Parts run up to 45 seconds each. Nothing to do until the clips are back.","pipeline","See step 6"],
  ["Review the check report","Claude compares every clip with the script. Look through the contact sheet yourself.","pipeline","See step 7"],
  ["Approve fixes for broken parts only","Each fix is a short insert and its own approved spend. Never redo a whole clip.","playbook","See the fixes"],
- ["Review captions and title cards","Check the captions, the disclaimer, the headline and the end card on every file.","handoff","Open checklist"],
- ["Run the final checklist and deliver","Tick off the handoff list, then share the script's folder.","handoff","Open checklist"]
+ ["Review the edit","Check the cuts, captions, disclaimer, headline and button. Say what to change in Revisions.","revise","Open Revisions"],
+ ["Approve music and the 8 final files","Listen to the music level, tick off the handoff list, then upload the Final folder.","handoff","Open checklist"]
 ];
 (function(){
   var $=function(x){return document.getElementById(x)};
@@ -41,7 +41,7 @@ var NEXT=[
   var ERR={not_granted:"Claude isn't allowed for this page in this view, so this feature is off.",sampling_disabled:"Claude isn't available for this account.",rate_limited:"Claude is busy or you've reached a usage limit. Try again later.",session_expired:"Your session expired. Sign in again, then retry.",refused:"Claude declined this request. Change what it asks and try again.",prompt_too_large:"That's too much text for one check. Trim the script and try again.",invalid_json:"Claude's answer couldn't be read as a plan. Press Start the work to try again.",empty_completion:"Claude returned nothing. Try again with a shorter script."};
   function say(code){return ERR[code]||"Something went wrong reaching Claude. Try again."}
   function words(t){return (t.trim().match(/\S+/g)||[]).length}
-  function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*3);$("sgo").disabled=!sample||!w||!!ctl}
+  function quick(){var w=words(script),q=Math.ceil(w/3.4);$("qW").textContent=fmt(w);$("qS").textContent=fmt(q);$("qC").textContent=fmt(q*3);$("sgo").disabled=plan?false:(!sample||!w||!!ctl);$("sgo").textContent=plan?"Next step":"Start the work"}
   function setScript(text,name,link){script=String(text||"").trim();srcLink=link||"";plan=null;$("sres").hidden=true;
     if(script){logAct("Attached a script: "+String(name).slice(0,60));saveST();$("sname").textContent=name;$("sprev").textContent=script.slice(0,260)+(script.length>260?"…":"");$("sloaded").hidden=false;$("sstat").textContent=sample?"Ready. Press Start the work.":"Attached. Building the plan isn't connected on this site yet."}
     else{$("sloaded").hidden=true;$("sstat").textContent="That document came back empty. Try the other way of attaching it."}
@@ -109,8 +109,9 @@ var NEXT=[
   }
   function busy(on){$("sgo").disabled=on||!sample;$("sstop").hidden=!on;$("csend").disabled=on||!sample;$("cstop").hidden=true}
   $("sgo").addEventListener("click",function(){
+    if(plan){if(ST.step<3){ST.step=3;logAct("Plan checked, moved to the next step");saveST()}location.hash="#"+NEXT[Math.min(ST.step,NEXT.length-1)][2];return}
     var t=script;if(!t||!sample||ctl)return;ctl=new AbortController();busy(true);$("sstat").textContent="Claude is reading the script. This can take a minute…";
-    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then follow the next step at the top."})
+    sample.json(ASK+t.slice(0,60000),{signal:ctl.signal}).then(function(d){if(!d||typeof d!=="object")throw{code:"invalid_json"};render(d);$("sstat").textContent=t.length>60000?"Planned from the first 60,000 characters.":"Plan ready. Check it, then press Next step."})
       .catch(function(e){$("sstat").textContent=e&&e.code==="cancelled"?"Stopped.":say(e&&e.code)}).then(function(){ctl=null;busy(false);quick()});
   });
   $("sstop").addEventListener("click",function(){if(ctl)ctl.abort()});
