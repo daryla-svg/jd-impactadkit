@@ -33,14 +33,15 @@
     <div class="card hv-l">
       <div class="eyebrow">Drama Editor Kit</div>
       <h1>From script to finished ad. <span>One repeatable system.</span></h1>
-      <p>Attach a script, approve the plan, then follow ten steps. Every clip is timed by word count and checked against the script before it ships.</p>
-      <div class="acts" style="margin:0"><a class="btn" href="#start" style="text-decoration:none">Create</a><a class="btn2" href="#pipeline" style="text-decoration:none">See the 10 steps</a></div>
-      <div class="hv-flow" role="img" aria-label="Script, plan, generate, check, finish">
-        <div><i>1</i><b>Script</b><span>Link or file</span></div>
-        <div><i>2</i><b>Plan</b><span>Time and cost</span></div>
-        <div><i>3</i><b>Generate</b><span>Up to 45 s</span></div>
-        <div><i>4</i><b>Check</b><span>Word for word</span></div>
-        <div><i>5</i><b>Finish</b><span>Captions, files</span></div>
+      <p>Attach a script, approve the plan, then follow the steps. Every clip is timed by word count and checked against the script before it ships.</p>
+      <div class="acts" style="margin:0"><a class="btn" href="#start" style="text-decoration:none">Create</a><a class="btn2" href="#pipeline" style="text-decoration:none">See all the steps</a></div>
+      <div class="hv-flow" role="img" aria-label="Install, script, plan, generate, check, finish">
+        <div><i>1</i><b>Install</b><span>The skill, once</span></div>
+        <div><i>2</i><b>Script</b><span>Link or file</span></div>
+        <div><i>3</i><b>Plan</b><span>Time and cost</span></div>
+        <div><i>4</i><b>Generate</b><span>Up to 45 s</span></div>
+        <div><i>5</i><b>Check</b><span>Word for word</span></div>
+        <div><i>6</i><b>Finish</b><span>Captions, files</span></div>
       </div>
     </div>
     <div class="hv-r">
@@ -56,7 +57,7 @@
           <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
           <text id="hvPct" x="60" y="66" text-anchor="middle" fill="#f5f1ec" font-family="Sora,sans-serif" font-weight="700" font-size="26">0%</text>
         </svg>
-        <div><div class="eyebrow">Your current script</div><h3 id="hvStep">Step 1 of 10</h3><p id="hvNext" class="mute"></p><a class="btn2" id="hvGo" href="#start" style="text-decoration:none">Create</a></div>
+        <div><div class="eyebrow">Your current script</div><h3 id="hvStep">Step 1 of 11</h3><p id="hvNext" class="mute"></p><a class="btn2" id="hvGo" href="#start" style="text-decoration:none">Create</a></div>
       </div>
       <div class="card hv-split">
         <div class="chead" style="margin-bottom:12px"><div><h3>Where a script's credits go</h3><div class="mute" style="font-size:13px">Average of the scripts made so far</div></div></div>
@@ -78,17 +79,17 @@
   <h2 style="font-size:22px;margin:40px 0 6px">The workflow in four phases</h2>
   <p class="lead" style="margin:0 0 18px;color:var(--mute);max-width:65ch">Higgsfield only generates. Everything else happens in Claude and costs no credits.</p>
   <div class="grid">
-    <a class="card phase glow" href="#pipeline"><div class="n">01</div><h3>Plan</h3><p>Read the script, time every line by word count, and list the clips, seconds and credits.</p><div class="w">Steps 1, 2 and 5 · Claude and you</div></a>
-    <a class="card phase glow" href="#pipeline"><div class="n">02</div><h3>Generate</h3><p>Character sheets first, one test clip, then the approved batch in parts of up to 45 seconds.</p><div class="w">Steps 3, 4 and 6 · Higgsfield</div></a>
-    <a class="card phase glow" href="#pipeline"><div class="n">03</div><h3>Check and fix</h3><p>Every clip is compared word for word with the script. Only the broken seconds are redone.</p><div class="w">Steps 7 and 8 · Claude, then Higgsfield</div></a>
-    <a class="card phase glow" href="#pipeline"><div class="n">04</div><h3>Finish</h3><p>Captions, disclaimer and title cards are added, parts are joined, and files land in one folder.</p><div class="w">Steps 9 and 10 · Claude</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">01</div><h3>Plan</h3><p>Read the script, time every line by word count, and list the clips, seconds and credits.</p><div class="w">Steps 2, 3 and 6 · Claude and you</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">02</div><h3>Generate</h3><p>Character sheets first, one test clip, then the approved batch in parts of up to 45 seconds.</p><div class="w">Steps 4, 5 and 7 · Higgsfield</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">03</div><h3>Check and fix</h3><p>Every clip is compared word for word with the script. Only the broken seconds are redone.</p><div class="w">Steps 8 and 9 · Claude, then Higgsfield</div></a>
+    <a class="card phase glow" href="#pipeline"><div class="n">04</div><h3>Finish</h3><p>Captions, disclaimer and title cards are added, parts are joined, and files land in one folder.</p><div class="w">Steps 10 and 11 · Claude</div></a>
   </div>
   <h2 style="font-size:22px;margin:40px 0 18px">Start here</h2>
   <div class="grid">
+    <a class="card go" href="#install"><div><b>Install the skill first</b><span>Five setup steps for your own Claude</span></div><i>→</i></a>
     <a class="card go" href="#start"><div><b>Create</b><span>Attach a script and get the plan and credits</span></div><i>→</i></a>
     <a class="card go" href="#revise"><div><b>Request a revision</b><span>Say what to change and get the fix</span></div><i>→</i></a>
-    <a class="card go" href="#install"><div><b>Install the skill</b><span>Five setup steps for your own Claude</span></div><i>→</i></a>
-    <a class="card go" href="#pipeline"><div><b>Follow the pipeline</b><span>All ten steps in order</span></div><i>→</i></a>
+    <a class="card go" href="#pipeline"><div><b>Follow the pipeline</b><span>Every step in order</span></div><i>→</i></a>
     <a class="card go" href="#playbook"><div><b>Learn the rules</b><span>What keeps credits from being wasted</span></div><i>→</i></a>
     <a class="card go" href="#handoff"><div><b>Check before shipping</b><span>The final checklist</span></div><i>→</i></a>
     <a class="card go" href="#mine"><div><b>Track your work</b><span>Your scripts, credits and activity</span></div><i>→</i></a>
@@ -157,7 +158,7 @@
     </div>
     <div class="card span7">
       <div class="chead"><h3>Your numbers</h3><a class="btn2" href="#mine" style="text-decoration:none">Open My work</a></div>
-      <div class="kv4"><div><span>Scripts started</span><b id="pfN">0</b></div><div><span>Credits planned</span><b id="pfEst">0</b></div><div><span>Credits used</span><b id="pfUsed">0</b></div><div><span>Current step</span><b id="pfStep">1 of 10</b><small id="pfStepS"></small></div></div>
+      <div class="kv4"><div><span>Scripts started</span><b id="pfN">0</b></div><div><span>Credits planned</span><b id="pfEst">0</b></div><div><span>Credits used</span><b id="pfUsed">0</b></div><div><span>Current step</span><b id="pfStep">1 of 11</b><small id="pfStepS"></small></div></div>
       <h3 style="font-size:15px;margin:20px 0 6px">Recent activity</h3>
       <div class="feed" id="pfFeed"></div><p class="empty" id="pfFeedE">Nothing yet.</p>
     </div>
@@ -205,6 +206,7 @@
 <section class="view" data-view="start">
   <div class="eyebrow">Create</div>
   <h2>Let's start the work</h2>
+  <p class="mute" style="margin:0 0 10px;font-size:14px">First time here? <a href="#install" style="color:var(--o2)">Install the skill</a> before anything else.</p>
   <p class="lead">Attach the script and get the plan before anything is spent: every hook and part with its seconds and credits. The script goes to Claude only when you press Start the work, on your own account.</p>
   <div class="grid">
     <div class="card span7">
@@ -310,23 +312,24 @@
 
 <section class="view" data-view="pipeline">
   <div class="eyebrow">Pipeline</div>
-  <h2>Ten steps, in this order</h2>
-  <p class="lead">It's all automated. Claude runs every step for you. Your only job is to approve at five points, and nothing is spent until you say yes.</p>
+  <h2>Eleven steps, in this order</h2>
+  <p class="lead">Install the skill first. After that it's all automated: Claude runs every step for you, your only job is to approve at five points, and nothing is spent until you say yes.</p>
   <div class="card glow auto-c">
     <div><div class="eyebrow">What you do</div><h3>Approve. That's it.</h3><p class="mute">Claude reads, times, generates, checks, captions and delivers. It stops and waits for you at each of these.</p></div>
     <ol><li><b>Character sheets</b><span>Do the people and place look right?</span></li><li><b>Test clip</b><span>Do the look and voices work?</span></li><li><b>The plan</b><span>Clips, seconds and credits.</span></li><li><b>Any fix</b><span>Each redo, before it's made.</span></li><li><b>Final files</b><span>Before they ship.</span></li></ol>
   </div>
   <div class="tl">
-    <div class="card step" data-n="01"><div><h3>Read the script <em class="auto">Automatic</em></h3><p>Pull the Google Doc: six hooks and the main body, plus the reference video for the look and title style.</p></div><span class="where">Claude</span></div>
-    <div class="card step" data-n="02"><div><h3>Time every line <em class="auto">Automatic</em></h3><p>Count the words as read aloud and divide by the speaker's pace. No padding. Add seconds only where the scene needs a beat.</p></div><span class="where">Claude</span></div>
-    <div class="card step" data-n="03"><div><h3>Build character sheets <em class="appr">You approve</em></h3><p>One reference sheet per character and one location plate at 2K, so faces and outfits stay the same in every clip.</p></div><span class="where hf">Nano Banana 3</span></div>
-    <div class="card step" data-n="04"><div><h3>Run one test clip <em class="appr">You approve</em></h3><p>Generate a single short clip first. It proves the look and gives the voices that later clips copy.</p></div><span class="where hf">Happy Wan Prime</span></div>
-    <div class="card step" data-n="05"><div><h3>Approve the exact plan <em class="appr">You approve</em></h3><p>Clips, seconds and credits are listed before anything is spent. Nothing generates without a yes.</p></div><span class="where">You</span></div>
-    <div class="card step" data-n="06"><div><h3>Generate in long parts <em class="auto">Automatic</em></h3><p>Clips run up to 45 seconds, so the main body needs fewer joins. The test clip goes in as a video reference to lock look and voices.</p></div><span class="where hf">Happy Wan Prime</span></div>
-    <div class="card step" data-n="07"><div><h3>Check every clip <em class="auto">Automatic</em></h3><p>Each clip is transcribed and compared word for word with the script, then reviewed frame by frame on a contact sheet.</p></div><span class="where">Claude</span></div>
-    <div class="card step" data-n="08"><div><h3>Fix only the broken part <em class="appr">You approve</em></h3><p>If a clip has a glitch, Claude remakes only those few seconds, not the whole clip. You approve each fix before it is made.</p></div><span class="where hf">Happy Wan Prime</span></div>
-    <div class="card step" data-n="09"><div><h3>Captions and title cards <em class="auto">Automatic</em></h3><p>Captions are timed from the audio, then the disclaimer, headline and end card are burned in.</p></div><span class="where">Claude</span></div>
-    <div class="card step" data-n="10"><div><h3>Join and deliver <em class="appr">You approve</em></h3><p>Parts are joined into one main body file. Each ad gets one folder with its hooks, main body, raw clips and references.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="01"><div><h3>Install the skill <em class="appr">You do this once</em></h3><p>Download the skill from the Install view and add it to your Claude, then connect Higgsfield. Without the skill, Claude doesn't know this workflow.</p></div><a class="where" href="#install" style="text-decoration:none">Open Install</a></div>
+    <div class="card step" data-n="02"><div><h3>Read the script <em class="auto">Automatic</em></h3><p>Pull the Google Doc: six hooks and the main body, plus the reference video for the look and title style.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="03"><div><h3>Time every line <em class="auto">Automatic</em></h3><p>Count the words as read aloud and divide by the speaker's pace. No padding. Add seconds only where the scene needs a beat.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="04"><div><h3>Build character sheets <em class="appr">You approve</em></h3><p>One reference sheet per character and one location plate at 2K, so faces and outfits stay the same in every clip.</p></div><span class="where hf">Nano Banana 3</span></div>
+    <div class="card step" data-n="05"><div><h3>Run one test clip <em class="appr">You approve</em></h3><p>Generate a single short clip first. It proves the look and gives the voices that later clips copy.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="06"><div><h3>Approve the exact plan <em class="appr">You approve</em></h3><p>Clips, seconds and credits are listed before anything is spent. Nothing generates without a yes.</p></div><span class="where">You</span></div>
+    <div class="card step" data-n="07"><div><h3>Generate in long parts <em class="auto">Automatic</em></h3><p>Clips run up to 45 seconds, so the main body needs fewer joins. The test clip goes in as a video reference to lock look and voices.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="08"><div><h3>Check every clip <em class="auto">Automatic</em></h3><p>Each clip is transcribed and compared word for word with the script, then reviewed frame by frame on a contact sheet.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="09"><div><h3>Fix only the broken part <em class="appr">You approve</em></h3><p>If a clip has a glitch, Claude remakes only those few seconds, not the whole clip. You approve each fix before it is made.</p></div><span class="where hf">Happy Wan Prime</span></div>
+    <div class="card step" data-n="10"><div><h3>Captions and title cards <em class="auto">Automatic</em></h3><p>Captions are timed from the audio, then the disclaimer, headline and end card are burned in.</p></div><span class="where">Claude</span></div>
+    <div class="card step" data-n="11"><div><h3>Join and deliver <em class="appr">You approve</em></h3><p>Parts are joined into one main body file. Each ad gets one folder with its hooks, main body, raw clips and references.</p></div><span class="where">Claude</span></div>
   </div>
 </section>
 

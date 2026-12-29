@@ -18,7 +18,7 @@ function addScript(p){var id=Date.now().toString(36);ST.scripts.unshift({id:id,t
         inp.addEventListener("change",function(){var v=Math.max(0,Math.round(Number(inp.value)||0));if(v===(s.used||0))return;s.used=v;logAct("Logged "+fmt(v)+" credits used on "+s.title);saveST()});d.appendChild(lab);d.appendChild(inp);r.appendChild(d);
         var x=el("button","btn2","Remove");x.type="button";x.style.cssText="padding:7px 12px;font-size:12.5px";x.addEventListener("click",function(){ST.scripts=ST.scripts.filter(function(q){return q.id!==s.id});if(ST.current===s.id)ST.current="";logAct("Removed "+s.title);saveST()});r.appendChild(x);L.appendChild(r)})}
     feed($("mFeed"),$("mFeedE"),ST.log,false);
-    $("pfN").textContent=S.length;$("pfEst").textContent=fmt(est);$("pfUsed").textContent=fmt(used);$("pfStep").textContent=ST.step>=10?"Done":(ST.step+1)+" of 10";$("pfStepS").textContent=ST.step>=10?"Ready to ship":NEXT[ST.step][0];
+    $("pfN").textContent=S.length;$("pfEst").textContent=fmt(est);$("pfUsed").textContent=fmt(used);$("pfStep").textContent=ST.step>=NEXT.length?"Done":(ST.step+1)+" of "+NEXT.length;$("pfStepS").textContent=ST.step>=NEXT.length?"Ready to ship":NEXT[ST.step][0];
     feed($("pfFeed"),$("pfFeedE"),ST.log.slice(0,6),false);
   }
   function pfAccess(status){var a=$("pfAccess");a.className="stp "+(status==="approved"||status==="owner"?"ok":status==="paused"?"off":"wait");a.textContent=status==="owner"?"Owner":status==="approved"?"Approved":status==="paused"?"Paused":status==="view"?"View only":"Waiting for access"}
@@ -81,7 +81,7 @@ function addScript(p){var id=Date.now().toString(36);ST.scripts.unshift({id:id,t
           var tr=el("tr"),who=el("div","person"),img=el("img");img.alt="";img.src=okPic(pf.pic)?pf.pic:(p.avatarUrl||"");who.appendChild(img);var nm=el("b",null,name);if(pf.title){nm.appendChild(el("small",null,String(pf.title).slice(0,40)))}who.appendChild(nm);td(tr,who,"l");
           td(tr,el("span","stp "+(status==="approved"||status==="owner"?"ok":status==="paused"?"off":"wait"),status==="owner"?"Owner":status==="approved"?"Approved":status==="paused"?"Paused":"Waiting"),"l");
           var cur=S.filter(function(s){return s.id===st.current})[0];td(tr,st?(cur?cur.title:"No script yet"):"Hasn't opened it yet","l");
-          var stepC=el("div");if(st){var n=Math.min(10,st.step|0);stepC.appendChild(el("small",null,n>=10?"All 10 done":"Step "+(n+1)+": "+NEXT[n][0]));var m=el("div","mini"),b=el("i");b.style.width=(n*10)+"%";m.appendChild(b);stepC.appendChild(m)}td(tr,stepC,"l");
+          var stepC=el("div");if(st){var n=Math.min(NEXT.length,st.step|0);stepC.appendChild(el("small",null,n>=NEXT.length?"All "+NEXT.length+" done":"Step "+(n+1)+": "+NEXT[n][0]));var m=el("div","mini"),b=el("i");b.style.width=(n/NEXT.length*100)+"%";m.appendChild(b);stepC.appendChild(m)}td(tr,stepC,"l");
           td(tr,st?S.length:"–");td(tr,st?fmt(e):"–");td(tr,st?fmt(u):"–");td(tr,staff[id]&&staff[id].updatedAt?ago(staff[id].updatedAt):"–");
           tb.appendChild(tr);
           if(id!==uid){var tr2=el("tr"),who2=el("div","person"),img2=el("img");img2.alt="";img2.src=okPic(pf.pic)?pf.pic:(p.avatarUrl||"");who2.appendChild(img2);who2.appendChild(el("b",null,name));td(tr2,who2,"l");

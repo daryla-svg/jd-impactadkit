@@ -41,7 +41,7 @@
   v.addEventListener("timeupdate",now);v.addEventListener("error",function(){if(v.getAttribute("src"))$("rvNow").textContent="This browser can't play that file. MP4 (H.264) works best."});
   $("rvMark").addEventListener("click",function(){var k=cSel.value,box=$("chatbox"),tag;if(k==="refs"){var f=((files[sSel.value]||{}).refs||[])[idx];if(!f)return;tag=title()+", character sheet "+f.name.replace(/\.[a-z0-9]+$/i,"")+": "}else{if(v.hidden)return;v.pause();tag=title()+", "+label(k)+" at "+t(v.currentTime)+": "}
     box.value=(box.value.trim()?box.value.trim()+"\n":"")+tag;box.focus()});
-  $("rvOk").addEventListener("click",function(){var k=cSel.value,want=k==="refs"?2:k==="test"?3:-1;logAct("Approved "+label(k).toLowerCase()+" for "+title());if(want>=0&&ST.step===want){logAct("Finished step "+(ST.step+1)+": "+NEXT[ST.step][0]);ST.step++}saveST();
+  $("rvOk").addEventListener("click",function(){var k=cSel.value,want=k==="refs"?3:k==="test"?4:-1;logAct("Approved "+label(k).toLowerCase()+" for "+title());if(want>=0&&ST.step===want){logAct("Finished step "+(ST.step+1)+": "+NEXT[ST.step][0]);ST.step++}saveST();
     $("rvNow").textContent="Approved and logged. Now tell Claude “approved” in your chat so it carries on."});
   onST(fillScripts);fillScripts();
 })();

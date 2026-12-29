@@ -1,6 +1,7 @@
 
 /* ---------- Next step reminder: one viewer's place in the workflow, kept in this browser ---------- */
 var NEXT=[
+ ["Install the skill","Download the skill and add it to your Claude. You only do this once.","install","Open Install"],
  ["Send Claude the script","Paste the Google Doc link in your Claude chat, or start it here first.","start","Create"],
  ["Review the timing","Claude counts every line as read aloud. Compare the seconds with the plan under Create.","start","Open the plan"],
  ["Approve the reference sheets","Look at each character sheet and the location plate before any video is made.","revise","Review them here"],
@@ -16,7 +17,7 @@ var NEXT=[
   var $=function(x){return document.getElementById(x)};
   function draw(){
     var i=ST.step,done=i>=NEXT.length,s=NEXT[Math.min(i,NEXT.length-1)];
-    $("nxN").textContent=done?"All 10 steps done":"Next: step "+(i+1)+" of 10";
+    $("nxN").textContent=done?"All "+NEXT.length+" steps done":"Next: step "+(i+1)+" of "+NEXT.length;
     $("nxT").textContent=done?"This script is ready to ship.":s[0];
     $("nxD").textContent=done?"Start a new script to reset the steps.":s[1];
     $("nxBar").style.width=(i/NEXT.length*100)+"%";
@@ -26,7 +27,7 @@ var NEXT=[
     [].forEach.call(document.querySelectorAll(".tl .step"),function(el,k){el.classList.toggle("done",k<i);el.classList.toggle("now",k===i)});
     var cur=ST.scripts.filter(function(q){return q.id===ST.current})[0];
     $("hvRing").setAttribute("stroke-dasharray",(i/NEXT.length*326.7).toFixed(1)+" 327");$("hvRing").style.display=i?"":"none";$("hvPct").textContent=Math.round(i/NEXT.length*100)+"%";
-    $("hvStep").textContent=done?"All 10 steps done":"Step "+(i+1)+" of 10";$("hvNext").textContent=done?"Ready to ship.":(cur?cur.title+" · ":"")+"Next: "+s[0];
+    $("hvStep").textContent=done?"All "+NEXT.length+" steps done":"Step "+(i+1)+" of "+NEXT.length;$("hvNext").textContent=done?"Ready to ship.":(cur?cur.title+" · ":"")+"Next: "+s[0];
     $("hvGo").textContent=done?"Open handoff":s[3];$("hvGo").href="#"+(done?"handoff":s[2]);
   }
   $("nxDone").addEventListener("click",function(){if(ST.step>=NEXT.length){ST.step=0;ST.checks={};logAct("Started a new script")}else{logAct("Finished step "+(ST.step+1)+": "+NEXT[ST.step][0]);ST.step++}saveST()});
